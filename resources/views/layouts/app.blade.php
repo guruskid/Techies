@@ -39,6 +39,7 @@
 @stack('head')
 </head>
 <body class="bg-[#F4F6F8] text-slate-800 antialiased overflow-x-clip">
+@include('partials.preloader')
 <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm">
   <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-5">
     <a href="{{ route('home') }}" class="font-bold text-xl text-[#101E33] flex items-center gap-2 shrink-0">

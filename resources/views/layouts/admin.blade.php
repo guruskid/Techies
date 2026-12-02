@@ -17,6 +17,7 @@
 @stack('head')
 </head>
 <body class="bg-[#F4F6F8] text-slate-800 antialiased">
+@include('partials.preloader')
 @php
   $user = auth()->user();
   $super = $user?->isSuperAdmin();
