@@ -167,13 +167,13 @@
 
   @if($members->isNotEmpty())
     @php $marqueePasses = $members->count() >= 6 ? 2 : 4; @endphp
-    <div class="member-marquee">
-      <div class="member-marquee__track">
+    <div class="scroll-row" aria-label="Members of the community">
+      <div class="scroll-row__track">
         @foreach(range(1, $marqueePasses) as $pass)
           @foreach($members as $member)
             @php $memberProfile = $member->profile; @endphp
             <a href="{{ $memberProfile->publicUrl() }}"
-               class="member-marquee__card {{ $focus }}"
+               class="scroll-row__item flex w-[17rem] items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 {{ $focus }}"
                @if($pass > 1) aria-hidden="true" tabindex="-1" @endif>
               @if($memberProfile->avatar)
                 <img src="{{ $memberProfile->avatar }}" alt="" loading="lazy" class="h-12 w-12 shrink-0 rounded-full border border-slate-100 object-cover">
@@ -200,52 +200,60 @@
 
 {{-- Opportunities + speaker calls --}}
 <section class="bg-white border-y border-slate-200/70 py-16 md:py-20">
-  <div class="max-w-7xl mx-auto px-4 grid lg:grid-cols-[1.35fr_0.65fr] gap-8 items-start">
-    <div>
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-        <div>
-          <p class="section-label">Make your next move</p>
-          <h2 class="mt-2 font-display text-3xl md:text-4xl font-bold text-[#101E33]">Opportunities</h2>
-        </div>
-        <a href="{{ route('opportunities') }}" class="text-sm font-semibold text-[#C23A1F] hover:underline {{ $focus }}">View all</a>
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div>
+        <p class="section-label">Make your next move</p>
+        <h2 class="mt-2 font-display text-3xl md:text-4xl font-bold text-[#101E33]">Opportunities</h2>
+        <p class="mt-2 max-w-xl text-sm text-slate-600">Roles, internships and programmes shared by the community.</p>
       </div>
-      <div class="space-y-3">
-        @forelse($opportunities->take(4) as $opportunity)
-          @php $meta = array_filter([$opportunity->organization, $opportunity->location ?: ($opportunity->is_remote ? 'Remote' : null)]); @endphp
-          <a href="{{ route('opportunities.show', $opportunity->slug) }}" class="card-lift group flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-[#F9FAFC] p-5 {{ $focus }}">
-            <div class="min-w-0">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-[#C23A1F]">{{ $opportunity->category?->name ?? 'Opportunity' }}</p>
-              <h3 class="mt-1 font-display text-lg font-bold text-[#101E33] group-hover:text-[#C23A1F]">{{ $opportunity->title }}</h3>
-              @if($meta)<p class="mt-1 text-sm text-slate-600">{{ implode(' · ', $meta) }}</p>@endif
-            </div>
-            <span class="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 group-hover:border-[#FF5C3D] group-hover:text-[#C23A1F]">View role</span>
-          </a>
-        @empty
-          <p class="text-slate-600">No opportunities yet.</p>
-        @endforelse
-      </div>
+      <a href="{{ route('opportunities') }}" class="text-sm font-semibold text-[#C23A1F] hover:underline {{ $focus }}">View all opportunities</a>
     </div>
 
-    <aside class="rounded-3xl bg-[#101E33] p-6 text-white">
-      <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FF8A73]">Speak</p>
-      <h2 class="mt-2 font-display text-2xl font-bold">Have something worth sharing?</h2>
-      <p class="mt-2 text-sm leading-relaxed text-slate-300">Open calls let you submit a talk, choose a topic and get a decision by email.</p>
-      @if($speakerCalls->isNotEmpty())
-        <ul class="mt-5 space-y-2">
-          @foreach($speakerCalls as $call)
-            <li>
-              <a href="{{ route('speaker-calls.show', $call->slug) }}" class="block rounded-xl border border-white/10 bg-white/5 p-3 transition hover:bg-white/10 {{ $focus }} focus-visible:ring-offset-[#101E33]">
-                <span class="block text-sm font-semibold">{{ $call->title }}</span>
-                <span class="mt-0.5 block text-xs text-slate-400">{{ $call->closes_at ? 'Closes '.$call->closes_at->format('M j') : 'Open now' }}</span>
+    @if($opportunities->isNotEmpty())
+      @php $opportunityPasses = $opportunities->count() >= 6 ? 2 : 4; @endphp
+      <div class="scroll-row" aria-label="Latest opportunities">
+        <div class="scroll-row__track">
+          @foreach(range(1, $opportunityPasses) as $pass)
+            @foreach($opportunities as $opportunity)
+              @php $meta = array_filter([$opportunity->organization, $opportunity->location ?: ($opportunity->is_remote ? 'Remote' : null)]); @endphp
+              <a href="{{ route('opportunities.show', $opportunity->slug) }}"
+                 class="scroll-row__item group flex w-[20rem] flex-col rounded-2xl border border-slate-200/80 bg-[#F9FAFC] p-5 {{ $focus }}"
+                 @if($pass > 1) aria-hidden="true" tabindex="-1" @endif>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-[#C23A1F]">{{ $opportunity->category?->name ?? 'Opportunity' }}</p>
+                <h3 class="mt-2 line-clamp-2 font-display text-lg font-bold text-[#101E33] group-hover:text-[#C23A1F]">{{ $opportunity->title }}</h3>
+                @if($meta)
+                  <p class="mt-1 line-clamp-1 text-sm text-slate-600">{{ implode(' · ', $meta) }}</p>
+                @endif
+                <span class="mt-auto pt-5 text-sm font-semibold text-[#C23A1F]">View role <span aria-hidden="true">&rarr;</span></span>
               </a>
-            </li>
+            @endforeach
           @endforeach
-        </ul>
-      @else
-        <p class="mt-5 text-sm text-slate-400">New calls are announced regularly.</p>
-      @endif
-      <a href="{{ route('speaker-calls.index') }}" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#FF8A73] hover:text-white">Browse calls <span aria-hidden="true">&rarr;</span></a>
-    </aside>
+        </div>
+      </div>
+      <p class="mt-4 text-xs text-slate-500" aria-hidden="true">Hover to pause · {{ $opportunities->count() }} open {{ \Illuminate\Support\Str::plural('role', $opportunities->count()) }}</p>
+    @else
+      <p class="text-slate-600">No opportunities yet.</p>
+    @endif
+
+    <div class="mt-8 flex flex-col gap-4 rounded-3xl bg-[#101E33] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FF8A73]">Speak</p>
+        <p class="mt-1 font-display text-lg font-bold">Have something worth sharing?</p>
+        <p class="mt-1 text-sm leading-relaxed text-slate-300">Open calls let you submit a talk, choose a topic and get a decision by email.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        @forelse($speakerCalls as $call)
+          <a href="{{ route('speaker-calls.show', $call->slug) }}" class="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm font-semibold transition hover:bg-white/10 {{ $focus }} focus-visible:ring-offset-[#101E33]">
+            {{ $call->title }}
+            <span class="ml-1 text-xs font-normal text-slate-400">{{ $call->closes_at ? 'Closes '.$call->closes_at->format('M j') : 'Open now' }}</span>
+          </a>
+        @empty
+          <p class="text-sm text-slate-400">New calls are announced regularly.</p>
+        @endforelse
+        <a href="{{ route('speaker-calls.index') }}" class="inline-flex items-center gap-1.5 px-2 text-sm font-semibold text-[#FF8A73] transition hover:text-white {{ $focus }} focus-visible:ring-offset-[#101E33]">Browse calls <span aria-hidden="true">&rarr;</span></a>
+      </div>
+    </div>
   </div>
 </section>
 

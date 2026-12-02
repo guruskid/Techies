@@ -112,36 +112,28 @@
     100% { transform: translateX(240%); }
   }
 
-  /* Member marquee */
-  .member-marquee {
+  /* Horizontal scrolling rows */
+  .scroll-row {
     position: relative;
     overflow: hidden;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
   }
-  .member-marquee__track {
+  .scroll-row__track {
     display: flex;
     width: max-content;
     padding-block: .25rem;
-    animation: member-marquee-scroll 55s linear infinite;
+    animation: scroll-row-scroll 60s linear infinite;
   }
-  .member-marquee:hover .member-marquee__track,
-  .member-marquee:focus-within .member-marquee__track { animation-play-state: paused; }
-  .member-marquee__card {
-    display: flex;
-    width: 17rem;
+  .scroll-row:hover .scroll-row__track,
+  .scroll-row:focus-within .scroll-row__track { animation-play-state: paused; }
+  .scroll-row__item {
     flex: none;
-    align-items: center;
-    gap: .75rem;
     margin-right: 1rem;
-    padding: 1rem;
-    border: 1px solid var(--line);
-    border-radius: 1rem;
-    background: var(--surface);
-    transition: border-color .16s ease, transform .16s ease;
+    transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
   }
-  .member-marquee__card:hover { border-color: #d9a294; transform: translateY(-1px); }
-  @keyframes member-marquee-scroll {
+  .scroll-row__item:hover { border-color: #d9a294; transform: translateY(-1px); }
+  @keyframes scroll-row-scroll {
     from { transform: translateX(0); }
     to { transform: translateX(-50%); }
   }
@@ -149,8 +141,8 @@
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
-    .member-marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
-    .member-marquee__track { animation: none !important; }
+    .scroll-row { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+    .scroll-row__track { animation: none !important; }
   }
   @media (max-width: 640px) {
     .member-workspace-nav nav { overflow: visible; flex-wrap: wrap; }
