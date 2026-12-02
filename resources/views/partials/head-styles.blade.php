@@ -138,11 +138,33 @@
     to { transform: translateX(-50%); }
   }
 
+  /* Vertical scrolling list */
+  .vscroll {
+    position: relative;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .vscroll__track {
+    display: flex;
+    flex-direction: column;
+    animation: vscroll-roll 45s linear infinite;
+  }
+  .vscroll:hover .vscroll__track,
+  .vscroll:focus-within .vscroll__track { animation-play-state: paused; }
+  .vscroll__item { flex: none; margin-bottom: .75rem; }
+  @keyframes vscroll-roll {
+    from { transform: translateY(0); }
+    to { transform: translateY(-50%); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
     .scroll-row { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
     .scroll-row__track { animation: none !important; }
+    .vscroll { overflow-y: auto; -webkit-mask-image: none; mask-image: none; }
+    .vscroll__track { animation: none !important; }
   }
   @media (max-width: 640px) {
     .member-workspace-nav nav { overflow: visible; flex-wrap: wrap; }
