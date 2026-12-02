@@ -26,7 +26,7 @@ class HomeController extends Controller
             ->whereHas('profile', fn ($q) => $q->where('is_public', true))
             ->with('profile')
             ->latest()
-            ->take(6)
+            ->take(16)
             ->get();
         $hubs = Hub::where('status', 'approved')->where('is_verified', true)->latest()->take(6)->get();
         $events = Event::with('category')->where('status', 'published')->where('start_date', '>=', now()->toDateString())->orderBy('start_date')->take(6)->get();

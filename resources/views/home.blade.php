@@ -154,34 +154,48 @@
   </div>
 </section>
 
-{{-- Events --}}
-<section class="max-w-7xl mx-auto px-4 py-16 md:py-20" aria-labelledby="events-h">
+{{-- Members --}}
+<section class="max-w-7xl mx-auto px-4 py-16 md:py-20" aria-labelledby="members-h">
   <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
     <div>
-      <p class="section-label">What's next</p>
-      <h2 id="events-h" class="mt-2 font-display text-3xl md:text-4xl font-bold text-[#101E33]">Upcoming events</h2>
+      <p class="section-label">The network</p>
+      <h2 id="members-h" class="mt-2 font-display text-3xl md:text-4xl font-bold text-[#101E33]">Meet the members</h2>
+      <p class="mt-2 max-w-xl text-sm text-slate-600">Developers, designers, founders and students building across Nigeria.</p>
     </div>
-    <a href="{{ route('events') }}" class="text-sm font-semibold text-[#C23A1F] hover:underline {{ $focus }}">View all events</a>
+    <a href="{{ route('members') }}" class="text-sm font-semibold text-[#C23A1F] hover:underline {{ $focus }}">View all members</a>
   </div>
 
-  <div class="grid md:grid-cols-3 gap-4">
-    @forelse($events->take(3) as $event)
-      <a href="{{ route('events.show', $event->slug) }}" class="card-lift group flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_22px_70px_-55px_rgba(10,18,32,.7)] {{ $focus }}">
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex h-14 w-14 flex-col items-center justify-center rounded-xl bg-[#101E33] text-white leading-none">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#FF8A73]">{{ $event->start_date->format('M') }}</span>
-            <span class="font-display text-xl font-bold">{{ $event->start_date->format('j') }}</span>
-          </div>
-          <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">{{ $event->category?->name ?? 'Event' }}</span>
-        </div>
-        <h3 class="mt-4 font-display text-lg font-bold leading-snug text-[#101E33] group-hover:text-[#C23A1F]">{{ $event->title }}</h3>
-        <p class="mt-2 text-sm text-slate-600">{{ $event->is_online ? 'Online' : ($event->city ?: 'Location to be announced') }}{{ $event->start_time ? ' · '.$event->start_time : '' }}</p>
-        <span class="mt-auto pt-5 text-sm font-semibold text-[#C23A1F]">View event</span>
-      </a>
-    @empty
-      <p class="text-slate-600 md:col-span-3">No upcoming events yet. Check back soon.</p>
-    @endforelse
-  </div>
+  @if($members->isNotEmpty())
+    @php $marqueePasses = $members->count() >= 6 ? 2 : 4; @endphp
+    <div class="member-marquee">
+      <div class="member-marquee__track">
+        @foreach(range(1, $marqueePasses) as $pass)
+          @foreach($members as $member)
+            @php $memberProfile = $member->profile; @endphp
+            <a href="{{ $memberProfile->publicUrl() }}"
+               class="member-marquee__card {{ $focus }}"
+               @if($pass > 1) aria-hidden="true" tabindex="-1" @endif>
+              @if($memberProfile->avatar)
+                <img src="{{ $memberProfile->avatar }}" alt="" loading="lazy" class="h-12 w-12 shrink-0 rounded-full border border-slate-100 object-cover">
+              @else
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#101E33] font-display text-base font-bold text-white">{{ strtoupper(substr($member->name, 0, 1)) }}</span>
+              @endif
+              <span class="min-w-0">
+                <span class="block truncate font-display text-sm font-bold text-[#101E33]">{{ $member->name }}</span>
+                <span class="block truncate text-xs text-slate-500">{{ $memberProfile->professional_title ?: ($memberProfile->headline ?: 'Community member') }}</span>
+                @if($memberProfile->username)
+                  <span class="mt-0.5 block truncate text-[11px] font-medium text-[#C23A1F]">{{ '@'.$memberProfile->username }}</span>
+                @endif
+              </span>
+            </a>
+          @endforeach
+        @endforeach
+      </div>
+    </div>
+    <p class="mt-4 text-xs text-slate-500" aria-hidden="true">Hover to pause · {{ number_format((int) $stats['members']) }} members in the community</p>
+  @else
+    <p class="text-slate-600">Member profiles will appear here soon.</p>
+  @endif
 </section>
 
 {{-- Opportunities + speaker calls --}}
@@ -232,6 +246,36 @@
       @endif
       <a href="{{ route('speaker-calls.index') }}" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#FF8A73] hover:text-white">Browse calls <span aria-hidden="true">&rarr;</span></a>
     </aside>
+  </div>
+</section>
+
+{{-- Events --}}
+<section class="max-w-7xl mx-auto px-4 py-16 md:py-20" aria-labelledby="events-h">
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+    <div>
+      <p class="section-label">What's next</p>
+      <h2 id="events-h" class="mt-2 font-display text-3xl md:text-4xl font-bold text-[#101E33]">Upcoming events</h2>
+    </div>
+    <a href="{{ route('events') }}" class="text-sm font-semibold text-[#C23A1F] hover:underline {{ $focus }}">View all events</a>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-4">
+    @forelse($events->take(3) as $event)
+      <a href="{{ route('events.show', $event->slug) }}" class="card-lift group flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_22px_70px_-55px_rgba(10,18,32,.7)] {{ $focus }}">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex h-14 w-14 flex-col items-center justify-center rounded-xl bg-[#101E33] text-white leading-none">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#FF8A73]">{{ $event->start_date->format('M') }}</span>
+            <span class="font-display text-xl font-bold">{{ $event->start_date->format('j') }}</span>
+          </div>
+          <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">{{ $event->category?->name ?? 'Event' }}</span>
+        </div>
+        <h3 class="mt-4 font-display text-lg font-bold leading-snug text-[#101E33] group-hover:text-[#C23A1F]">{{ $event->title }}</h3>
+        <p class="mt-2 text-sm text-slate-600">{{ $event->is_online ? 'Online' : ($event->city ?: 'Location to be announced') }}{{ $event->start_time ? ' · '.$event->start_time : '' }}</p>
+        <span class="mt-auto pt-5 text-sm font-semibold text-[#C23A1F]">View event</span>
+      </a>
+    @empty
+      <p class="text-slate-600 md:col-span-3">No upcoming events yet. Check back soon.</p>
+    @endforelse
   </div>
 </section>
 

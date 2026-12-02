@@ -49,14 +49,12 @@
       @php
         $navGroups = [
           ['label' => 'Home', 'url' => '/', 'active' => request()->is('/')],
-          ['label' => 'Search', 'url' => route('search'), 'active' => request()->is('search')],
           [
             'label' => 'Community',
             'active' => request()->is('members', 'members/*', 'hubs*', 'chapters*', 'about*', 'projects*', 'grants*'),
             'items' => [
               ['Members', '/members', request()->is('members', 'members/*')],
               ['Hubs', '/hubs', request()->is('hubs*')],
-              ['Register a hub', route('hubs.register'), request()->is('hubs/register')],
               ['Chapters', '/chapters', request()->is('chapters*')],
               ['Project showcase', '/projects', request()->is('projects*')],
               ['Micro-grants', '/grants', request()->is('grants*')],
