@@ -192,7 +192,6 @@
         @endforeach
       </div>
     </div>
-    <p class="mt-4 text-xs text-slate-500" aria-hidden="true">Hover to pause · {{ number_format((int) $stats['members']) }} members in the community</p>
   @else
     <p class="text-slate-600">Member profiles will appear here soon.</p>
   @endif
