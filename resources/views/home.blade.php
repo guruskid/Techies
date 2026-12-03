@@ -230,7 +230,6 @@
             @endforeach
           </div>
         </div>
-        <p class="mt-3 text-xs text-slate-500" aria-hidden="true">Hover to pause · {{ $opportunities->count() }} open {{ \Illuminate\Support\Str::plural('role', $opportunities->count()) }}</p>
       @else
         <p class="text-slate-600">No opportunities yet.</p>
       @endif
