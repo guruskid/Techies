@@ -37,7 +37,11 @@ class HomeController extends Controller
             ->latest('published_at')
             ->take(3)
             ->get();
-        $spotlight = MemberSpotlight::with('user.profile')->where('is_published', true)->latest('month')->first();
+        $spotlights = MemberSpotlight::with('user.profile')
+            ->where('is_published', true)
+            ->latest('month')
+            ->take(12)
+            ->get();
 
         $speakerCalls = SpeakerCall::with('event')
             ->where('status', SpeakerCall::STATUS_OPEN)
@@ -52,7 +56,7 @@ class HomeController extends Controller
             ->get();
 
         return view('home', compact(
-            'stats', 'members', 'hubs', 'events', 'opportunities', 'chapters', 'articles', 'speakerCalls', 'spotlight'
+            'stats', 'members', 'hubs', 'events', 'opportunities', 'chapters', 'articles', 'speakerCalls', 'spotlights'
         ));
     }
 }

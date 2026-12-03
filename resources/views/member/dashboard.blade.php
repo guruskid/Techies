@@ -86,13 +86,27 @@
         </div>
         <span class="font-display text-2xl font-extrabold text-[#C23A1F]">{{ round(($completeOnboarding / $totalOnboarding) * 100) }}%</span>
       </div>
-      <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-5 gap-2">
+      <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-6 gap-2">
         @foreach($onboarding as [$label, $done, $url])
           <a href="{{ $url }}" class="rounded-lg border px-3 py-2 text-xs transition {{ $done ? 'border-green-100 bg-green-50 text-green-700' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300' }}">
             <span class="block font-semibold">{{ $done ? 'Done' : 'Next' }}</span>
             <span class="mt-0.5 block">{{ $label }}</span>
           </a>
         @endforeach
+      </div>
+    </section>
+  @endif
+
+  {{-- Spotlight invitation --}}
+  @if(($spotlightEligible ?? false) && ! ($hasSpotlight ?? false))
+    <section class="rounded-2xl border border-[#FF5C3D]/25 bg-[#FFF6F3] p-6 mb-8 shadow-sm" aria-labelledby="spotlight-invite-h">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C23A1F]">Member spotlight</p>
+          <h2 id="spotlight-invite-h" class="mt-1 font-display text-lg font-bold text-[#101E33]">Your story deserves a stage</h2>
+          <p class="mt-1 max-w-2xl text-sm text-slate-600">You have completed your profile and taken part in the community. Share what you built, learned or achieved — you get one spotlight.</p>
+        </div>
+        <a href="{{ route('spotlight.show') }}" class="shrink-0 rounded-lg bg-[#FF5C3D] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D] focus-visible:ring-offset-2">Write my spotlight</a>
       </div>
     </section>
   @endif

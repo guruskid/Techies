@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Support\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class SpotlightController extends Controller
@@ -15,7 +16,7 @@ class SpotlightController extends Controller
     public function index(): View
     {
         return view('admin.spotlights.index', [
-            'spotlights' => MemberSpotlight::with('user')->latest('month')->paginate(20),
+            'spotlights' => MemberSpotlight::with('user')->orderBy('is_published')->latest('month')->paginate(20),
         ]);
     }
 
@@ -32,7 +33,11 @@ class SpotlightController extends Controller
         $spotlight = MemberSpotlight::create($this->validated($request) + ['created_by' => $request->user()->id]);
         AuditLogger::log('spotlight.created', $spotlight, ['user' => $spotlight->user?->name]);
 
-        return redirect()->route('admin.spotlights.index')->with('success', 'Member spotlight published.');
+        $message = $spotlight->is_published
+            ? 'Member spotlight published.'
+            : 'Spotlight saved. It will appear on the homepage once published.';
+
+        return redirect()->route('admin.spotlights.index')->with('success', $message);
     }
 
     public function edit(MemberSpotlight $spotlight): View
@@ -45,7 +50,7 @@ class SpotlightController extends Controller
 
     public function update(Request $request, MemberSpotlight $spotlight): RedirectResponse
     {
-        $spotlight->update($this->validated($request));
+        $spotlight->update($this->validated($request, $spotlight));
         AuditLogger::log('spotlight.updated', $spotlight, ['user' => $spotlight->user?->name]);
 
         return redirect()->route('admin.spotlights.index')->with('success', 'Spotlight updated.');
@@ -61,10 +66,14 @@ class SpotlightController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validated(Request $request): array
+    private function validated(Request $request, ?MemberSpotlight $spotlight = null): array
     {
         $data = $request->validate([
-            'user_id' => ['required', 'exists:users,id'],
+            'user_id' => [
+                'required',
+                'exists:users,id',
+                Rule::unique('member_spotlights', 'user_id')->ignore($spotlight?->id),
+            ],
             'month' => ['required', 'date_format:Y-m'],
             'quote' => ['required', 'string', 'max:1000'],
             'achievement' => ['nullable', 'string', 'max:1000'],

@@ -72,6 +72,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(MentorshipRequest::class);
     }
 
+    public function spotlight()
+    {
+        return $this->hasOne(MemberSpotlight::class);
+    }
+
     public function certificates()
     {
         return $this->hasMany(Certificate::class);

@@ -58,6 +58,7 @@ use App\Http\Controllers\Member\PassportController;
 use App\Http\Controllers\Member\ProfileController;
 use App\Http\Controllers\Member\ReferralController;
 use App\Http\Controllers\Member\ShowcaseController;
+use App\Http\Controllers\Member\SpotlightController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\Opportunity\OpportunityController;
 use App\Http\Controllers\PaystackPaymentController;
@@ -239,6 +240,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/introductions', [IntroductionController::class, 'index'])->name('introductions.index');
     Route::post('/introductions', [IntroductionController::class, 'store'])->name('introductions.store');
     Route::get('/mentorship', [MentorshipController::class, 'index'])->name('mentorship.index');
+    Route::get('/spotlight', [SpotlightController::class, 'show'])->name('spotlight.show');
+    Route::post('/spotlight', [SpotlightController::class, 'store'])->middleware('membership')->name('spotlight.store');
+    Route::patch('/spotlight', [SpotlightController::class, 'update'])->middleware('membership')->name('spotlight.update');
     Route::post('/mentorship', [MentorshipController::class, 'store'])->name('mentorship.store');
     Route::get('/profile', [MyProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/profile', [MyProfileController::class, 'update'])->name('profile.update');

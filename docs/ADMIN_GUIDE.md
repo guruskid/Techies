@@ -332,7 +332,7 @@ Every account receives a **member number** (`MWTT-YYYY-00000`), a **referral cod
 
 **QR event check-in** — each event has a check-in token. The attendee screen shows a QR code and link. Signed-in, registered members scan it to check in. The passport shows a monthly attendance streak.
 
-**Member spotlights** — admins publish a spotlight at **Admin → Spotlights**. The latest published spotlight appears on the homepage.
+**Member spotlights** — members write their own spotlight from **My spotlight** in their member menu. Every member is entitled to exactly one spotlight; the link only appears once they have completed at least 80% of their profile and taken part in the community (joined a chapter, registered for an event, applied to an opportunity, submitted a talk or requested mentorship). Submitted spotlights are saved unpublished and wait at **Admin → Spotlights**, where they carry an “Awaiting review” badge. Review the text, edit if needed and tick **Publish on the homepage** to make it live. Members can still edit their spotlight while it is unpublished; once published it is locked. Because each member gets one, adding a second spotlight for the same member is rejected. All published spotlights appear in a scrolling row on the homepage.
 
 **Monthly report** — `community:send-monthly-report` emails active members a short monthly summary and the current spotlight. It runs on the first day of each month at 08:00.
 

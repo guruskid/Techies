@@ -12,6 +12,7 @@ use App\Models\Opportunity;
 use App\Models\SpeakerSubmission;
 use App\Models\User;
 use App\Models\UserProfile;
+use App\Support\SpotlightEligibility;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -72,6 +73,9 @@ class DashboardController extends Controller
         ];
         $latestArticles = $user->articles()->latest()->take(4)->get();
 
+        $hasSpotlight = $user->spotlight()->exists();
+        $spotlightEligible = SpotlightEligibility::isEligible($user);
+
         $onboarding = [
             ['Complete your profile', ($profile?->completionPercentage() ?? 0) >= 80, route('profile.edit')],
             ['Join a chapter', $user->chapters()->exists(), route('chapters')],
@@ -80,9 +84,13 @@ class DashboardController extends Controller
             ['Request a mentor or become one', $user->mentorshipRequest()->exists(), route('mentorship.index')],
         ];
 
+        if ($spotlightEligible || $hasSpotlight) {
+            $onboarding[] = ['Share your spotlight', $hasSpotlight, route('spotlight.show')];
+        }
+
         $unreadNotifications = $user->unreadNotifications()->latest()->take(5)->get();
         $unreadNotificationCount = $user->unreadNotifications()->count();
 
-        return view('member.dashboard', compact('user', 'profile', 'completion', 'missing', 'upcomingEvents', 'recommendedHubs', 'recentMembers', 'opportunities', 'announcements', 'registeredEvents', 'contentStats', 'latestArticles', 'applicationCount', 'hub', 'coordinatedChapters', 'onboarding', 'unreadNotifications', 'unreadNotificationCount'));
+        return view('member.dashboard', compact('user', 'profile', 'completion', 'missing', 'upcomingEvents', 'recommendedHubs', 'recentMembers', 'opportunities', 'announcements', 'registeredEvents', 'contentStats', 'latestArticles', 'applicationCount', 'hub', 'coordinatedChapters', 'onboarding', 'unreadNotifications', 'unreadNotificationCount', 'hasSpotlight', 'spotlightEligible'));
     }
 }

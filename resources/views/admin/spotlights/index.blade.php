@@ -9,7 +9,17 @@
     @forelse($spotlights as $spotlight)
       <article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div class="flex flex-wrap items-start justify-between gap-3">
-          <div><p class="font-medium text-[#101E33]">{{ $spotlight->user?->name }} · {{ $spotlight->month }}</p><p class="mt-1 text-sm text-slate-600">{{ $spotlight->quote }}</p></div>
+          <div>
+            <p class="flex flex-wrap items-center gap-2 font-medium text-[#101E33]">
+              <span>{{ $spotlight->user?->name }} · {{ $spotlight->month }}</span>
+              @if($spotlight->is_published)
+                <span class="rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-semibold text-green-700">Published</span>
+              @else
+                <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Awaiting review</span>
+              @endif
+            </p>
+            <p class="mt-1 text-sm text-slate-600">{{ $spotlight->quote }}</p>
+          </div>
           <div class="flex items-center gap-3"><a href="{{ route('admin.spotlights.edit', $spotlight) }}" class="text-sm text-[#C23A1F] hover:underline">Edit</a><form method="POST" action="{{ route('admin.spotlights.destroy', $spotlight) }}" onsubmit="return confirm('Delete this spotlight?')">@csrf @method('DELETE')<button class="text-sm text-red-600 hover:underline">Delete</button></form></div>
         </div>
       </article>

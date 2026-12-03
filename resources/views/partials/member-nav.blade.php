@@ -25,6 +25,9 @@
   if ($user?->hub) {
     $communityLinks[] = ['My hub', route('hub.dashboard'), request()->routeIs('hub.dashboard')];
   }
+  if ($user && (\App\Support\SpotlightEligibility::isEligible($user) || $user->spotlight()->exists())) {
+    $communityLinks[] = ['My spotlight', route('spotlight.show'), request()->routeIs('spotlight.*')];
+  }
   $groups = [
     'Account' => $accountLinks,
     'Career' => $careerLinks,

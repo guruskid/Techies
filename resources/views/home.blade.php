@@ -368,18 +368,44 @@
   </div>
 </section>
 
-@if($spotlight)
-<section class="max-w-7xl mx-auto px-4 py-14 md:py-16">
-  <div class="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm grid md:grid-cols-[auto_1fr] gap-6 items-center">
-    @if($spotlight->user?->profile?->avatar)
-      <img src="{{ $spotlight->user->profile->avatar }}" alt="" class="h-20 w-20 rounded-full object-cover border border-slate-200">
-    @else
-      <span class="flex h-20 w-20 items-center justify-center rounded-full bg-[#101E33] font-display text-2xl font-bold text-white">{{ strtoupper(substr($spotlight->user?->name ?? 'M', 0, 1)) }}</span>
-    @endif
-    <div>
-      <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[#C23A1F]">Member spotlight · {{ $spotlight->month }}</p>
-      <p class="mt-2 max-w-3xl font-display text-xl font-bold text-[#101E33]">“{{ $spotlight->quote }}”</p>
-      <p class="mt-2 text-sm text-slate-600">{{ $spotlight->user?->name }}{{ $spotlight->achievement ? ' — '.$spotlight->achievement : '' }}</p>
+@if($spotlights->isNotEmpty())
+<section class="bg-white border-y border-slate-200/70 py-14 md:py-16">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div>
+        <p class="section-label">Member spotlight</p>
+        <h2 class="mt-2 font-display text-3xl md:text-4xl font-bold text-[#101E33]">Stories from the community</h2>
+        <p class="mt-2 max-w-xl text-sm text-slate-600">Members share what they built, learned and achieved — in their own words.</p>
+      </div>
+      <a href="{{ route('members') }}" class="text-sm font-semibold text-[#C23A1F] hover:underline {{ $focus }}">Meet the members</a>
+    </div>
+
+    @php $spotlightPasses = $spotlights->count() >= 3 ? 2 : 4; @endphp
+    <div class="scroll-row" aria-label="Member spotlights">
+      <div class="scroll-row__track">
+        @foreach(range(1, $spotlightPasses) as $pass)
+          @foreach($spotlights as $spotlight)
+            @php $spotlightProfile = $spotlight->user?->profile; @endphp
+            <article class="scroll-row__item flex w-[22rem] flex-col rounded-2xl border border-slate-200 bg-[#F9FAFC] p-6" @if($pass > 1) aria-hidden="true" @endif>
+              <div class="flex items-center gap-3">
+                @if($spotlightProfile?->avatar)
+                  <img src="{{ $spotlightProfile->avatar }}" alt="" loading="lazy" class="h-12 w-12 shrink-0 rounded-full border border-slate-100 object-cover">
+                @else
+                  <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#101E33] font-display text-base font-bold text-white">{{ strtoupper(substr($spotlight->user?->name ?? 'M', 0, 1)) }}</span>
+                @endif
+                <div class="min-w-0">
+                  <p class="truncate font-display text-sm font-bold text-[#101E33]">{{ $spotlight->user?->name ?? 'Community member' }}</p>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-[#C23A1F]">{{ $spotlight->month }}</p>
+                </div>
+              </div>
+              <blockquote class="mt-4 font-display text-base font-bold leading-snug text-[#101E33]">“{{ $spotlight->quote }}”</blockquote>
+              @if($spotlight->achievement)
+                <p class="mt-3 text-sm leading-relaxed text-slate-600">{{ $spotlight->achievement }}</p>
+              @endif
+            </article>
+          @endforeach
+        @endforeach
+      </div>
     </div>
   </div>
 </section>

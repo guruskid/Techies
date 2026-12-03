@@ -1565,8 +1565,8 @@ class DummyDataSeeder extends Seeder
 
         MemberSpotlight::updateOrCreate([
             'user_id' => $members[0]->id,
-            'month' => now()->format('Y-m'),
         ], [
+            'month' => now()->format('Y-m'),
             'quote' => 'The community gave me the confidence to speak and the feedback to get better.',
             'achievement' => 'Spoke at the Lagos Frontend Meetup and mentored two members.',
             'is_published' => true,
