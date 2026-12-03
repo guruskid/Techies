@@ -15,10 +15,6 @@
 
   <div class="relative max-w-7xl mx-auto px-4 py-14 md:py-24 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 items-center">
     <div class="min-w-0">
-      <div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-medium text-slate-600">
-        <span class="h-2 w-2 rounded-full bg-[#FF5C3D]"></span>
-        Nigeria's community for people in tech
-      </div>
       <h1 class="mt-6 font-display text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.04] text-[#101E33]">
         Build your career with people who get it.
       </h1>
