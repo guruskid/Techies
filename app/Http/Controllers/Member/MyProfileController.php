@@ -25,10 +25,13 @@ class MyProfileController extends Controller
         $oauthConfigured = collect(array_keys($oauthProviders))
             ->mapWithKeys(fn (string $provider): array => [$provider => $oauth->isConfigured($provider)])
             ->all();
+        $oauthManualLink = collect(array_keys($oauthProviders))
+            ->mapWithKeys(fn (string $provider): array => [$provider => $oauth->supportsManualLink($provider)])
+            ->all();
         $connectedAccounts = $user->connectedAccounts()->get()->keyBy('provider');
 
         return view('member.profile', compact(
-            'user', 'profile', 'chapters', 'selectedChapter', 'oauthProviders', 'oauthConfigured', 'connectedAccounts'
+            'user', 'profile', 'chapters', 'selectedChapter', 'oauthProviders', 'oauthConfigured', 'oauthManualLink', 'connectedAccounts'
         ));
     }
 

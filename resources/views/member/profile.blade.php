@@ -471,9 +471,28 @@
               <p class="text-sm text-slate-500">Optional. Link the accounts you use so your profile reflects your work.</p>
             </div>
           </div>
+
+          @if($errors->connections->any())
+            <div class="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">
+              @foreach($errors->connections->all() as $error)<p>{{ $error }}</p>@endforeach
+            </div>
+          @endif
+
           <div class="grid sm:grid-cols-2 gap-3">
             @foreach($oauthProviders as $provider => $providerConfig)
-              @php $account = $connectedAccounts[$provider] ?? null; @endphp
+              @php
+                $account = $connectedAccounts[$provider] ?? null;
+                $configured = $oauthConfigured[$provider] ?? false;
+                $manual = $oauthManualLink[$provider] ?? false;
+                $accountUrl = $account?->profileUrl();
+                $placeholder = match ($provider) {
+                  'github' => 'https://github.com/yourname',
+                  'figma' => 'https://www.figma.com/@yourname',
+                  'facebook' => 'https://facebook.com/yourname',
+                  'google' => 'https://g.dev/yourname',
+                  default => 'https://...',
+                };
+              @endphp
               <div class="rounded-xl border border-slate-200 p-4">
                 <div class="flex items-start justify-between gap-3">
                   <div class="min-w-0">
@@ -482,6 +501,9 @@
                       <p class="mt-1 truncate text-sm text-slate-600">
                         {{ $account->username ? '@'.$account->username : ($account->email ?: $account->name ?: 'Connected') }}
                       </p>
+                      @if($account->connectedWithLink())
+                        <p class="mt-1 text-xs text-slate-500">Connected with a profile link</p>
+                      @endif
                     @else
                       <p class="mt-1 text-sm text-slate-500">Not connected</p>
                     @endif
@@ -491,19 +513,25 @@
                   @endif
                 </div>
 
-                <div class="mt-3">
-                  @if(! ($oauthConfigured[$provider] ?? false))
-                    <span class="text-xs text-slate-400">Not available yet</span>
-                  @elseif($account)
-                    <form method="POST" action="{{ route('connections.destroy', $provider) }}">
-                      @csrf
-                      @method('DELETE')
-                      <button class="text-sm font-semibold text-red-600 hover:underline">Disconnect</button>
-                    </form>
-                  @else
-                    <a href="{{ route('connections.redirect', $provider) }}" class="inline-flex rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Connect {{ $providerConfig['label'] }}</a>
-                  @endif
-                </div>
+                @if($account)
+                  <div class="mt-3 flex flex-wrap items-center gap-3">
+                    @if($accountUrl)
+                      <a href="{{ $accountUrl }}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-[#101E33] hover:underline">Open profile</a>
+                    @endif
+                    <button type="submit" form="disconnect-{{ $provider }}" class="text-sm font-semibold text-red-600 hover:underline">Disconnect</button>
+                  </div>
+                @elseif($configured)
+                  <a href="{{ route('connections.redirect', $provider) }}" class="mt-3 inline-flex rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Connect {{ $providerConfig['label'] }}</a>
+                @elseif($manual)
+                  <div class="mt-3 flex flex-col gap-2 sm:flex-row">
+                    <label for="profile-url-{{ $provider }}" class="sr-only">Your {{ $providerConfig['label'] }} profile link</label>
+                    <input id="profile-url-{{ $provider }}" form="connect-{{ $provider }}" type="url" name="profile_url" required value="{{ old('profile_url') }}" placeholder="{{ $placeholder }}" class="{{ $smallInput }} flex-1 min-w-0">
+                    <button type="submit" form="connect-{{ $provider }}" class="rounded-lg bg-[#101E33] px-3 py-2 text-sm font-semibold text-white hover:opacity-90">Connect</button>
+                  </div>
+                  <p class="mt-1 text-xs text-slate-500">Paste your public {{ $providerConfig['label'] }} profile link.</p>
+                @else
+                  <p class="mt-3 text-xs text-slate-400">Connect {{ $providerConfig['label'] }} once the API keys are configured.</p>
+                @endif
               </div>
             @endforeach
           </div>
@@ -579,6 +607,20 @@
     </div>
   </div>
 </div>
+
+{{-- Standalone connection actions. Kept outside the profile form so the
+     browser never has to deal with nested forms. --}}
+@foreach($oauthProviders as $provider => $providerConfig)
+  @if(! ($oauthConfigured[$provider] ?? false) && ($oauthManualLink[$provider] ?? false) && ! isset($connectedAccounts[$provider]))
+    <form id="connect-{{ $provider }}" method="POST" action="{{ route('connections.link', $provider) }}" class="hidden" aria-hidden="true">
+      @csrf
+    </form>
+  @endif
+  <form id="disconnect-{{ $provider }}" method="POST" action="{{ route('connections.destroy', $provider) }}" class="hidden" aria-hidden="true">
+    @csrf
+    @method('DELETE')
+  </form>
+@endforeach
 
 <script>
 // Chip-style multi-select: click the box, pick from the list, keep adding.

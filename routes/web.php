@@ -204,6 +204,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->whereIn('provider', ['github', 'google', 'facebook', 'figma'])
         ->middleware('throttle:20,1')
         ->name('connections.redirect');
+    Route::post('/connections/{provider}', [ConnectedAccountController::class, 'link'])
+        ->whereIn('provider', ['github', 'google', 'facebook', 'figma'])
+        ->middleware('throttle:20,1')
+        ->name('connections.link');
     Route::get('/connections/{provider}/callback', [ConnectedAccountController::class, 'callback'])
         ->whereIn('provider', ['github', 'google', 'facebook', 'figma'])
         ->name('connections.callback');

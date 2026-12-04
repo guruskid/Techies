@@ -8,7 +8,7 @@ class ConnectedAccount extends Model
 {
     protected $fillable = [
         'user_id', 'provider', 'provider_user_id', 'username', 'email', 'name',
-        'avatar', 'access_token', 'refresh_token', 'expires_at', 'scopes',
+        'avatar', 'profile_url', 'access_token', 'refresh_token', 'expires_at', 'scopes',
     ];
 
     protected $hidden = ['access_token', 'refresh_token'];
@@ -38,11 +38,20 @@ class ConnectedAccount extends Model
 
     public function profileUrl(): ?string
     {
+        if (filled($this->profile_url)) {
+            return $this->profile_url;
+        }
+
         return match ($this->provider) {
             'github' => $this->username ? 'https://github.com/'.$this->username : null,
             'facebook' => $this->provider_user_id ? 'https://facebook.com/profile.php?id='.$this->provider_user_id : null,
             'figma' => $this->username ? 'https://www.figma.com/@'.$this->username : null,
             default => null,
         };
+    }
+
+    public function connectedWithLink(): bool
+    {
+        return filled($this->profile_url) && blank($this->access_token);
     }
 }

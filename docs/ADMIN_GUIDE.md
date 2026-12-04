@@ -342,14 +342,16 @@ Every account receives a **member number** (`MWTT-YYYY-00000`), a **referral cod
 
 Members can optionally connect GitHub, Google/Gmail, Facebook and Figma from **Profile → Connected accounts**. Each connection is independent; a member can connect any combination or none.
 
-The flow uses OAuth. After the provider confirms the account, the platform stores:
+The preferred flow uses OAuth. After the provider confirms the account, the platform stores:
 
 - provider account ID and username
 - email and avatar from the provider
 - encrypted access and refresh tokens
 - granted scopes and expiry
 
-Access tokens are encrypted at rest and hidden from serialized output. A provider account cannot be linked to two members. Members can disconnect any account at any time. Connected GitHub, Facebook and Figma profiles appear as links on the public profile; Google/Gmail shows as a connected badge only.
+Access tokens are encrypted at rest and hidden from serialized output. A provider account cannot be linked to two members. Members can disconnect any account at any time. Connected profiles appear as links on the public profile.
+
+If a provider's OAuth keys are not configured, the card still works: the member pastes the public link to their account and clicks **Connect**. The link is checked against the provider's domains (for example `github.com`, `figma.com`, `facebook.com`, or `g.dev` for a Google Developer profile), stored, and shown on the public profile. A link can only be connected to one member. When OAuth keys are added later, new connections use the API flow automatically.
 
 Configure each provider in `.env`:
 

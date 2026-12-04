@@ -223,6 +223,116 @@ class ConnectedAccountTest extends TestCase
             ->assertSessionHas('error');
     }
 
+    public function test_unconfigured_provider_cards_render_a_connect_form_instead_of_a_dead_label(): void
+    {
+        $member = $this->member();
+
+        $this->actingAs($member)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertDontSee('Not available yet')
+            ->assertSee('form="connect-github"', false)
+            ->assertSee('id="connect-github"', false)
+            ->assertSee('Paste your public GitHub profile link.');
+    }
+
+    public function test_members_can_connect_an_account_with_a_profile_link_when_oauth_is_not_configured(): void
+    {
+        config(['services.figma.client_id' => null, 'services.figma.client_secret' => null]);
+
+        $member = $this->member();
+
+        $this->actingAs($member)
+            ->post(route('connections.link', 'figma'), [
+                'profile_url' => 'figma.com/@ada',
+            ])
+            ->assertRedirect(route('profile.edit').'#connections')
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('connected_accounts', [
+            'user_id' => $member->id,
+            'provider' => 'figma',
+            'provider_user_id' => 'link:ada',
+            'username' => 'ada',
+            'profile_url' => 'https://figma.com/@ada',
+        ]);
+
+        $this->actingAs($member)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('https://figma.com/@ada')
+            ->assertSee('Connected with a profile link');
+    }
+
+    public function test_a_profile_link_must_belong_to_the_selected_provider(): void
+    {
+        config(['services.github.client_id' => null, 'services.github.client_secret' => null]);
+
+        $member = $this->member();
+
+        $this->actingAs($member)
+            ->post(route('connections.link', 'github'), [
+                'profile_url' => 'https://example.com/octocat',
+            ])
+            ->assertRedirect(route('profile.edit').'#connections')
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseMissing('connected_accounts', [
+            'user_id' => $member->id,
+            'provider' => 'github',
+        ]);
+    }
+
+    public function test_a_profile_link_is_required(): void
+    {
+        $member = $this->member();
+
+        $this->actingAs($member)
+            ->post(route('connections.link', 'github'), ['profile_url' => ''])
+            ->assertRedirect()
+            ->assertSessionHasErrorsIn('connections', 'profile_url');
+    }
+
+    public function test_a_profile_link_cannot_be_connected_by_two_members(): void
+    {
+        $owner = $this->member('owner@example.com');
+        $other = $this->member('other@example.com');
+
+        $this->actingAs($owner)->post(route('connections.link', 'github'), [
+            'profile_url' => 'https://github.com/octocat',
+        ]);
+
+        $this->actingAs($other)
+            ->post(route('connections.link', 'github'), [
+                'profile_url' => 'https://github.com/octocat',
+            ])
+            ->assertRedirect(route('profile.edit').'#connections')
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseMissing('connected_accounts', [
+            'user_id' => $other->id,
+            'provider' => 'github',
+        ]);
+    }
+
+    public function test_facebook_profile_id_links_are_supported(): void
+    {
+        config(['services.facebook.client_id' => null, 'services.facebook.client_secret' => null]);
+
+        $member = $this->member();
+
+        $this->actingAs($member)->post(route('connections.link', 'facebook'), [
+            'profile_url' => 'https://www.facebook.com/profile.php?id=12345',
+        ])->assertSessionHas('success');
+
+        $this->assertDatabaseHas('connected_accounts', [
+            'user_id' => $member->id,
+            'provider' => 'facebook',
+            'provider_user_id' => 'link:fb-12345',
+            'profile_url' => 'https://www.facebook.com/profile.php?id=12345',
+        ]);
+    }
+
     private function configureGithub(): void
     {
         config([

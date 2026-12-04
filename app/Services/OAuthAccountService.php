@@ -59,6 +59,108 @@ class OAuthAccountService
             && filled(config('services.'.$provider.'.client_secret'));
     }
 
+    /**
+     * Hosts accepted when a member connects an account by pasting a public
+     * profile link instead of going through the provider's OAuth screen.
+     *
+     * @return array<string, array<int, string>>
+     */
+    public function manualLinkHosts(): array
+    {
+        return [
+            'github' => ['github.com', 'www.github.com'],
+            'google' => ['g.dev', 'www.g.dev', 'developers.google.com', 'scholar.google.com', 'sites.google.com'],
+            'facebook' => ['facebook.com', 'www.facebook.com', 'm.facebook.com', 'web.facebook.com'],
+            'figma' => ['figma.com', 'www.figma.com'],
+        ];
+    }
+
+    public function supportsManualLink(string $provider): bool
+    {
+        return ($this->manualLinkHosts()[$provider] ?? []) !== [];
+    }
+
+    /**
+     * Turn a pasted profile URL into the fields stored for a link connection.
+     *
+     * @return array{profile_url: string, provider_user_id: string, username: ?string}
+     */
+    public function normalizeProfileLink(string $provider, string $url): array
+    {
+        $config = $this->providers()[$provider] ?? null;
+
+        if ($config === null || ! $this->supportsManualLink($provider)) {
+            throw new RuntimeException('Unsupported account provider.');
+        }
+
+        $url = trim($url);
+
+        if ($url === '') {
+            throw new RuntimeException('Paste the link to your '.$config['label'].' account.');
+        }
+
+        if (! preg_match('~^https?://~i', $url)) {
+            $url = 'https://'.$url;
+        }
+
+        $parts = parse_url($url);
+
+        if ($parts === false || empty($parts['host'])) {
+            throw new RuntimeException('Enter a valid link, for example https://github.com/yourname.');
+        }
+
+        $scheme = strtolower((string) ($parts['scheme'] ?? 'https'));
+        $host = strtolower((string) $parts['host']);
+        $path = trim((string) ($parts['path'] ?? ''), '/');
+        parse_str((string) ($parts['query'] ?? ''), $query);
+
+        if (! in_array($scheme, ['http', 'https'], true)
+            || ! in_array($host, $this->manualLinkHosts()[$provider], true)) {
+            throw new RuntimeException('That link is not a '.$config['label'].' profile link.');
+        }
+
+        $first = trim((string) str($path)->before('/'));
+        $handle = ltrim($first, '@');
+
+        [$username, $identifier, $normalizedPath] = match ($provider) {
+            'github' => [$first, $first, $first],
+            'figma' => [$handle, $handle, $handle !== '' ? '@'.$handle : ''],
+            'facebook' => $this->facebookLink($path, $query),
+            'google' => [$first, $first, $first],
+            default => ['', '', ''],
+        };
+
+        $username = is_string($username) && trim($username) !== '' ? trim($username) : null;
+        $identifier = trim($identifier);
+
+        if ($identifier === '' || $normalizedPath === '') {
+            throw new RuntimeException('That link does not point to a '.$config['label'].' account.');
+        }
+
+        return [
+            'profile_url' => 'https://'.$host.'/'.ltrim($normalizedPath, '/'),
+            'provider_user_id' => 'link:'.$identifier,
+            'username' => $username,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $query
+     * @return array{0: ?string, 1: string, 2: string}
+     */
+    private function facebookLink(string $path, array $query): array
+    {
+        $first = trim((string) str($path)->before('/'));
+
+        if ($first === 'profile.php') {
+            $id = trim((string) ($query['id'] ?? ''));
+
+            return [null, $id !== '' ? 'fb-'.$id : '', $id !== '' ? 'profile.php?id='.$id : ''];
+        }
+
+        return [$first, $first, $first];
+    }
+
     public function redirectUrl(string $provider, string $state): string
     {
         $config = $this->providerConfig($provider);

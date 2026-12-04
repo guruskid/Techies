@@ -102,4 +102,55 @@ class ConnectedAccountController extends Controller
             ->withFragment('connections')
             ->with('success', 'Account disconnected.');
     }
+
+    public function link(Request $request, string $provider, OAuthAccountService $oauth): RedirectResponse
+    {
+        $request->validateWithBag('connections', [
+            'profile_url' => ['required', 'string', 'max:2048'],
+        ]);
+
+        if (! $oauth->supportsManualLink($provider)) {
+            return redirect()->route('profile.edit')
+                ->withFragment('connections')
+                ->with('error', 'That account provider cannot be connected with a link.');
+        }
+
+        try {
+            $normalized = $oauth->normalizeProfileLink($provider, (string) $request->input('profile_url'));
+        } catch (RuntimeException $exception) {
+            return redirect()->route('profile.edit')
+                ->withFragment('connections')
+                ->withInput()
+                ->with('error', $exception->getMessage());
+        }
+
+        $alreadyLinked = ConnectedAccount::where('provider', $provider)
+            ->where('provider_user_id', $normalized['provider_user_id'])
+            ->where('user_id', '!=', $request->user()->id)
+            ->exists();
+
+        if ($alreadyLinked) {
+            return redirect()->route('profile.edit')
+                ->withFragment('connections')
+                ->withInput()
+                ->with('error', 'That account is already connected to another member.');
+        }
+
+        ConnectedAccount::updateOrCreate(
+            ['user_id' => $request->user()->id, 'provider' => $provider],
+            [
+                'provider_user_id' => $normalized['provider_user_id'],
+                'username' => $normalized['username'],
+                'profile_url' => $normalized['profile_url'],
+                'access_token' => null,
+                'refresh_token' => null,
+                'expires_at' => null,
+                'scopes' => ['profile_link'],
+            ]
+        );
+
+        return redirect()->route('profile.edit')
+            ->withFragment('connections')
+            ->with('success', $oauth->providers()[$provider]['label'].' connected.');
+    }
 }
