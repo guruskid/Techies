@@ -233,7 +233,7 @@ class ConnectedAccountTest extends TestCase
             ->assertDontSee('Not available yet')
             ->assertSee('form="connect-github"', false)
             ->assertSee('id="connect-github"', false)
-            ->assertSee('Paste your public GitHub profile link.');
+            ->assertSee('https://github.com/yourname');
     }
 
     public function test_members_can_connect_an_account_with_a_profile_link_when_oauth_is_not_configured(): void
@@ -261,7 +261,7 @@ class ConnectedAccountTest extends TestCase
             ->get(route('profile.edit'))
             ->assertOk()
             ->assertSee('https://figma.com/@ada')
-            ->assertSee('Connected with a profile link');
+            ->assertSee('Open');
     }
 
     public function test_a_profile_link_must_belong_to_the_selected_provider(): void

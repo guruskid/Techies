@@ -49,9 +49,4 @@ class ConnectedAccount extends Model
             default => null,
         };
     }
-
-    public function connectedWithLink(): bool
-    {
-        return filled($this->profile_url) && blank($this->access_token);
-    }
 }
