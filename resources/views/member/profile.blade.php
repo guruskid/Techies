@@ -464,7 +464,18 @@
         </section>
 
         {{-- 8b. Connected accounts --}}
-        <section id="connections" class="space-y-3 scroll-mt-24" aria-labelledby="sec-connections">
+        @php
+          $connectionPlatforms = collect($oauthProviders)
+              ->map(fn ($config, $provider) => ['key' => $provider, 'label' => $config['label']])
+              ->values()
+              ->all();
+          $connectionItems = $connectedAccounts->keys()->values()->all();
+          $pendingProvider = old('connection_provider');
+          if (is_string($pendingProvider) && isset($oauthProviders[$pendingProvider]) && ! in_array($pendingProvider, $connectionItems, true)) {
+              $connectionItems[] = $pendingProvider;
+          }
+        @endphp
+        <section id="connections" x-data="connectionPicker(@js($connectionPlatforms), @js($connectionItems))" class="space-y-3 scroll-mt-24" aria-labelledby="sec-connections">
           <div>
             <h2 id="sec-connections" class="text-lg font-bold text-[#101E33]">Connected accounts</h2>
             <p class="text-sm text-slate-500">Optional. Link the accounts you use so your profile reflects your work.</p>
@@ -476,6 +487,18 @@
             </div>
           @endif
 
+          <div class="flex flex-wrap items-center gap-2">
+            <select x-model="selected" aria-label="Account provider" class="border border-slate-200 rounded-lg px-3 py-2 text-sm">
+              <option value="">Choose an account</option>
+              <template x-for="p in available" :key="p.key">
+                <option :value="p.key" x-text="p.label"></option>
+              </template>
+            </select>
+            <button type="button" @click="add()" class="px-4 py-2 bg-[#101E33] text-white rounded-lg text-sm font-medium hover:opacity-90 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D] focus-visible:ring-offset-2">Add account</button>
+          </div>
+
+          <p x-show="!items.length" x-cloak class="text-sm text-slate-500">No accounts added yet.</p>
+
           <div class="space-y-2">
             @foreach($oauthProviders as $provider => $providerConfig)
               @php
@@ -483,6 +506,7 @@
                 $configured = $oauthConfigured[$provider] ?? false;
                 $manual = $oauthManualLink[$provider] ?? false;
                 $accountUrl = $account?->profileUrl();
+                $isConnected = isset($connectedAccounts[$provider]);
                 $placeholder = match ($provider) {
                   'github' => 'https://github.com/yourname',
                   'figma' => 'https://www.figma.com/@yourname',
@@ -491,7 +515,7 @@
                   default => 'https://...',
                 };
               @endphp
-              <div class="flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-xl border border-slate-100">
+              <div x-show="has('{{ $provider }}')" @if(! $isConnected) x-cloak @endif class="flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-xl border border-slate-100">
                 <span class="w-24 shrink-0 text-sm font-medium text-[#101E33]">{{ $providerConfig['label'] }}</span>
 
                 @if($account)
@@ -503,11 +527,14 @@
                 @elseif($configured)
                   <span class="flex-1 min-w-0 text-sm text-slate-500">Not connected</span>
                   <a href="{{ route('connections.redirect', $provider) }}" class="px-4 py-2 bg-[#101E33] text-white rounded-lg text-sm font-medium hover:opacity-90 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D] focus-visible:ring-offset-2">Connect</a>
+                  <button type="button" @click="remove('{{ $provider }}')" class="text-sm text-red-600 hover:underline">Cancel</button>
                 @elseif($manual)
                   <input id="profile-url-{{ $provider }}" form="connect-{{ $provider }}" type="url" name="profile_url" required value="{{ old('profile_url') }}" placeholder="{{ $placeholder }}" aria-label="Your {{ $providerConfig['label'] }} profile link" class="{{ $smallInput }} flex-1 min-w-0">
                   <button type="submit" form="connect-{{ $provider }}" class="px-4 py-2 bg-[#101E33] text-white rounded-lg text-sm font-medium hover:opacity-90 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D] focus-visible:ring-offset-2">Connect</button>
+                  <button type="button" @click="remove('{{ $provider }}')" class="text-sm text-red-600 hover:underline">Cancel</button>
                 @else
                   <span class="flex-1 min-w-0 text-sm text-slate-400">Unavailable</span>
+                  <button type="button" @click="remove('{{ $provider }}')" class="text-sm text-red-600 hover:underline">Cancel</button>
                 @endif
               </div>
             @endforeach
@@ -591,6 +618,7 @@
   @if(! ($oauthConfigured[$provider] ?? false) && ($oauthManualLink[$provider] ?? false) && ! isset($connectedAccounts[$provider]))
     <form id="connect-{{ $provider }}" method="POST" action="{{ route('connections.link', $provider) }}" class="hidden" aria-hidden="true">
       @csrf
+      <input type="hidden" name="connection_provider" value="{{ $provider }}">
     </form>
   @endif
   <form id="disconnect-{{ $provider }}" method="POST" action="{{ route('connections.destroy', $provider) }}" class="hidden" aria-hidden="true">
@@ -752,6 +780,24 @@ function locationPicker() {
     get citiesForState() {
       if (this.country === 'Nigeria') return nigeriaCities[this.state] || [];
       return [];
+    }
+  };
+}
+
+function connectionPicker(platforms, connected) {
+  return {
+    platforms,
+    selected: '',
+    items: [...connected],
+    get available() { return this.platforms.filter(p => !this.items.includes(p.key)); },
+    has(key) { return this.items.includes(key); },
+    add() {
+      if (!this.selected || this.items.includes(this.selected)) return;
+      this.items.push(this.selected);
+      this.selected = '';
+    },
+    remove(key) {
+      this.items = this.items.filter(k => k !== key);
     }
   };
 }

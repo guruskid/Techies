@@ -231,6 +231,8 @@ class ConnectedAccountTest extends TestCase
             ->get(route('profile.edit'))
             ->assertOk()
             ->assertDontSee('Not available yet')
+            ->assertSee('Choose an account')
+            ->assertSee('Add account')
             ->assertSee('form="connect-github"', false)
             ->assertSee('id="connect-github"', false)
             ->assertSee('https://github.com/yourname');
