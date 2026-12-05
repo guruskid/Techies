@@ -52,7 +52,7 @@
     @endforeach
   </dl>
 
-  @if($event->check_in_token)
+  @if($event->check_in_token && $event->status === 'published')
     <div class="mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <div id="event-check-in-qr" class="rounded-lg bg-white p-2" aria-label="Event check-in QR code"></div>
       <div>

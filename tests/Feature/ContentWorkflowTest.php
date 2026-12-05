@@ -219,6 +219,39 @@ class ContentWorkflowTest extends TestCase
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
     }
 
+    public function test_article_body_is_sanitized_when_saved(): void
+    {
+        $member = $this->member();
+
+        $this->actingAs($member)->post(route('member.content.store'), [
+            'title' => 'A sanitized article',
+            'topic' => 'engineering',
+            'body' => '<p>Safe intro</p><script>alert(1)</script><p onclick="alert(2)">'.str_repeat('Safe content. ', 20).'</p>',
+            'action' => 'save',
+        ])->assertRedirect();
+
+        $article = Article::where('title', 'A sanitized article')->firstOrFail();
+
+        $this->assertStringNotContainsString('<script', $article->body);
+        $this->assertStringNotContainsString('onclick', $article->body);
+        $this->assertStringContainsString('Safe intro', $article->body);
+    }
+
+    public function test_public_article_page_does_not_output_unsafe_html(): void
+    {
+        $article = $this->seoReadyArticle($this->member(), [
+            'status' => Article::STATUS_APPROVED,
+            'published_at' => now(),
+            'body' => '<p>Visible body</p><script>alert(1)</script><img src="x" onerror="alert(2)">'.str_repeat('Safe content. ', 20),
+        ]);
+
+        $this->get(route('articles.show', $article))
+            ->assertOk()
+            ->assertSee('Visible body')
+            ->assertDontSee('<script>alert(1)</script>', false)
+            ->assertDontSee('onerror=', false);
+    }
+
     private function member(): User
     {
         $user = User::factory()->create(['role' => 'member', 'status' => 'active']);

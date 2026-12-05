@@ -29,7 +29,10 @@
         <span>Closes {{ $speakerCall->closes_at->format('M j, Y') }}</span>
       @endif
       @if($speakerCall->event)
-        <a href="{{ route('events.show', $speakerCall->event->slug) }}" class="hover:text-white hover:underline">{{ $speakerCall->event->title }}</a>
+        <span>{{ $speakerCall->event->title }}</span>
+        @if($speakerCall->event->status === 'published')
+          <a href="{{ route('events.show', $speakerCall->event->slug) }}" class="hover:text-white hover:underline">View event</a>
+        @endif
       @endif
     </div>
   </div>

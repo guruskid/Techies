@@ -38,7 +38,7 @@
         @forelse($chapters as $chapter)
           <tr class="border-t border-slate-100">
             <td class="p-3">
-              <a href="{{ route('chapters.show', $chapter) }}" class="font-medium text-[#101E33] hover:text-[#FF5C3D]">{{ $chapter->name }}</a>
+              <a href="{{ route('chapters.show', $chapter->slug) }}" class="font-medium text-[#101E33] hover:text-[#FF5C3D]">{{ $chapter->name }}</a>
               <div class="text-xs text-slate-500 mt-0.5">{{ $chapter->slug }}</div>
             </td>
             <td class="p-3 text-slate-600">{{ $chapter->state ?? '—' }}</td>

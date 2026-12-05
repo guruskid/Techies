@@ -125,7 +125,7 @@ Route::post('/newsletter', function (Request $r) {
     return back()->with('success', $subscriber->wasRecentlyCreated
         ? 'Thanks for subscribing to the MWTT newsletter.'
         : 'You are already subscribed to the MWTT newsletter.');
-})->name('newsletter.subscribe');
+})->middleware('throttle:10,1')->name('newsletter.subscribe');
 Route::post('/contact', function (Request $r) {
     $data = $r->validate([
         'name' => 'required|string|max:150',
@@ -160,13 +160,13 @@ Route::post('/email/verification-notification', function (Request $request) {
     return back()->with('status', 'verification-link-sent');
 })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 Route::get('/forgot-password', [ForgotPasswordController::class, 'show'])->name('password.request');
-Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])->name('password.email');
+Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])->middleware('throttle:5,1')->name('password.email');
 Route::get('/reset-password/{token}', [ResetPasswordController::class, 'show'])->name('password.reset');
-Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->name('password.update');
-Route::post('/login', [LoginController::class, 'store']);
+Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
+Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:6,1');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 Route::get('/register', [RegisterController::class, 'show'])->name('register');
-Route::post('/register', [RegisterController::class, 'store']);
+Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1');
 
 Route::get('/benefits', [BenefitController::class, 'index'])->name('benefits.index');
 Route::get('/projects', [ShowcaseController::class, 'index'])->name('projects.index');

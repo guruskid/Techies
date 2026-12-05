@@ -72,7 +72,7 @@ class MyProfileController extends Controller
             'facebook' => 'nullable|url|max:255',
             'twitter' => 'nullable|url|max:255',
             'tiktok' => 'nullable|url|max:255',
-            'avatar' => 'nullable|image|max:2048',
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'is_public' => 'nullable|boolean',
             'weekly_digest' => 'nullable|boolean',
             'notification_preferences_present' => ['nullable', 'boolean'],

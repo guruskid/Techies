@@ -23,7 +23,6 @@
           <button class="rounded-lg bg-[#FF5C3D] px-4 py-2 text-sm font-semibold text-white">Save</button>
         </form>
         <div class="mt-2 flex items-center gap-4">
-          <a href="{{ route('projects.edit', $project) }}" class="text-sm text-[#C23A1F] hover:underline">Edit</a>
           <form method="POST" action="{{ route('admin.showcase.destroy', $project) }}" onsubmit="return confirm('Delete this project?')">@csrf @method('DELETE')<button class="text-sm text-red-600 hover:underline">Delete</button></form>
         </div>
       </article>

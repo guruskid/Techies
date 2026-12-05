@@ -21,52 +21,67 @@
 @php
   $user = auth()->user();
   $super = $user?->isSuperAdmin();
-  $workspaceDashboard = $super ? route('super-admin.dashboard') : route('admin.dashboard');
-  $nav = [
-    'Overview' => [
-      ['Dashboard', $workspaceDashboard, $super ? request()->is('super-admin') : request()->is('admin', 'admin/dashboard')],
-      ['Manage centre', route('admin.manage'), request()->is('admin/manage')],
-      ['Payments', route('admin.payments.index'), request()->is('admin/payments*')],
-      ['Operations', route('admin.operations.index'), request()->is('admin/operations*')],
-    ],
-    'People and places' => [
-      ['Members', route('admin.members.index'), request()->is('admin/members*')],
-      ['Hubs', route('admin.hubs.index'), request()->is('admin/hubs*')],
-      ['Chapters', route('admin.chapters.index'), request()->is('admin/chapters*')],
-    ],
-    'Network activity' => [
-      ['Mentorship', route('admin.mentorship.index'), request()->is('admin/mentorship*')],
-      ['Cohorts', route('admin.cohorts.index'), request()->is('admin/cohorts*')],
-      ['Referrals', route('admin.referrals.index'), request()->is('admin/referrals*')],
-      ['Introductions', route('admin.introductions.index'), request()->is('admin/introductions*')],
-    ],
-    'Member programmes' => [
-      ['Showcase', route('admin.showcase.index'), request()->is('admin/showcase*')],
-      ['Lounge', route('admin.lounge.index'), request()->is('admin/lounge*')],
-      ['Grants', route('admin.grants.index'), request()->is('admin/grants*')],
-      ['Spotlights', route('admin.spotlights.index'), request()->is('admin/spotlights*')],
-      ['Feedback', route('admin.feedback.index'), request()->is('admin/feedback*')],
-      ['Certificates', route('admin.certificates.index'), request()->is('admin/certificates*')],
-    ],
-    'Content' => [
-      ['Content review', route('admin.content.index'), request()->is('admin/content*')],
-      ['Announcements', route('admin.announcements.index'), request()->is('admin/announcements*')],
-      ['Events', route('admin.events.index'), request()->is('manage/events*')],
-      ['Opportunities', route('admin.opportunities.index'), request()->is('manage/opportunities*')],
-      ['Call for speakers', route('admin.speaker-calls.index'), request()->is('manage/speaker-calls*')],
-      ['Benefits', route('admin.benefits.index'), request()->is('admin/benefits*')],
-      ['Categories', route('admin.categories.index'), request()->is('admin/categories*', 'admin/event-categories*', 'admin/opportunity-categories*')],
-    ],
-    'Communication' => [
-      ['Mail centre', route('admin.mail.index'), request()->is('admin/mail*')],
-    ],
-  ];
-  if ($super) {
-    $nav['Super admin'] = [
-      ['Users and roles', route('super-admin.users.index'), request()->is('super-admin/users*')],
-      ['Role catalogue', route('super-admin.roles.index'), request()->is('super-admin/roles*')],
-      ['Settings', route('super-admin.settings.edit'), request()->is('super-admin/settings*')],
-      ['Audit logs', route('super-admin.audit-logs.index'), request()->is('super-admin/audit-logs*')],
+  $staff = $user && ($user->isAdmin() || $super);
+  $workspaceDashboard = $super
+    ? route('super-admin.dashboard')
+    : ($staff ? route('admin.dashboard') : route('admin.events.index'));
+
+  if ($staff) {
+    $nav = [
+      'Overview' => [
+        ['Dashboard', $workspaceDashboard, $super ? request()->is('super-admin') : request()->is('admin', 'admin/dashboard')],
+        ['Manage centre', route('admin.manage'), request()->is('admin/manage')],
+        ['Payments', route('admin.payments.index'), request()->is('admin/payments*')],
+        ['Operations', route('admin.operations.index'), request()->is('admin/operations*')],
+      ],
+      'People and places' => [
+        ['Members', route('admin.members.index'), request()->is('admin/members*')],
+        ['Hubs', route('admin.hubs.index'), request()->is('admin/hubs*')],
+        ['Chapters', route('admin.chapters.index'), request()->is('admin/chapters*')],
+      ],
+      'Network activity' => [
+        ['Mentorship', route('admin.mentorship.index'), request()->is('admin/mentorship*')],
+        ['Cohorts', route('admin.cohorts.index'), request()->is('admin/cohorts*')],
+        ['Referrals', route('admin.referrals.index'), request()->is('admin/referrals*')],
+        ['Introductions', route('admin.introductions.index'), request()->is('admin/introductions*')],
+      ],
+      'Member programmes' => [
+        ['Showcase', route('admin.showcase.index'), request()->is('admin/showcase*')],
+        ['Lounge', route('admin.lounge.index'), request()->is('admin/lounge*')],
+        ['Grants', route('admin.grants.index'), request()->is('admin/grants*')],
+        ['Spotlights', route('admin.spotlights.index'), request()->is('admin/spotlights*')],
+        ['Feedback', route('admin.feedback.index'), request()->is('admin/feedback*')],
+        ['Certificates', route('admin.certificates.index'), request()->is('admin/certificates*')],
+      ],
+      'Content' => [
+        ['Content review', route('admin.content.index'), request()->is('admin/content*')],
+        ['Announcements', route('admin.announcements.index'), request()->is('admin/announcements*')],
+        ['Events', route('admin.events.index'), request()->is('manage/events*')],
+        ['Opportunities', route('admin.opportunities.index'), request()->is('manage/opportunities*')],
+        ['Call for speakers', route('admin.speaker-calls.index'), request()->is('manage/speaker-calls*')],
+        ['Benefits', route('admin.benefits.index'), request()->is('admin/benefits*')],
+        ['Categories', route('admin.categories.index'), request()->is('admin/categories*', 'admin/event-categories*', 'admin/opportunity-categories*')],
+      ],
+      'Communication' => [
+        ['Mail centre', route('admin.mail.index'), request()->is('admin/mail*')],
+      ],
+    ];
+
+    if ($super) {
+      $nav['Super admin'] = [
+        ['Users and roles', route('super-admin.users.index'), request()->is('super-admin/users*')],
+        ['Role catalogue', route('super-admin.roles.index'), request()->is('super-admin/roles*')],
+        ['Settings', route('super-admin.settings.edit'), request()->is('super-admin/settings*')],
+        ['Audit logs', route('super-admin.audit-logs.index'), request()->is('super-admin/audit-logs*')],
+      ];
+    }
+  } else {
+    $nav = [
+      'Manage' => [
+        ['Events', route('admin.events.index'), request()->is('manage/events*')],
+        ['Opportunities', route('admin.opportunities.index'), request()->is('manage/opportunities*')],
+        ['Call for speakers', route('admin.speaker-calls.index'), request()->is('manage/speaker-calls*')],
+      ],
     ];
   }
 @endphp
@@ -83,7 +98,7 @@
       </a>
       <div class="hidden sm:block">
         <p class="text-sm font-semibold leading-tight text-[#101E33]">Meet with the Techies</p>
-        <p class="text-[11px] leading-tight text-slate-500">{{ $super ? 'Super admin workspace' : 'Admin workspace' }}</p>
+        <p class="text-[11px] leading-tight text-slate-500">{{ $super ? 'Super admin workspace' : ($staff ? 'Admin workspace' : 'Manager workspace') }}</p>
       </div>
     </div>
     <div class="flex items-center gap-2">

@@ -146,7 +146,7 @@
               <div class="flex flex-wrap gap-2 max-w-[15rem]">
                 <a href="{{ route('admin.events.edit', $event) }}" class="{{ $btnEdit }}">Edit<span class="sr-only"> {{ $event->title }}</span></a>
                 @if($event->status === 'published')
-                  <a href="{{ route('events.show', $event) }}" class="{{ $btnView }}">View<span class="sr-only"> {{ $event->title }} on the site</span></a>
+                  <a href="{{ route('events.show', $event->slug) }}" class="{{ $btnView }}">View<span class="sr-only"> {{ $event->title }} on the site</span></a>
                 @endif
                 <form method="POST" action="{{ route('admin.events.destroy', $event) }}" onsubmit="return confirm('Delete {{ $name }}? This cannot be undone.')">
                   @csrf

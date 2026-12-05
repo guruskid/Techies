@@ -70,9 +70,10 @@
     @endif
 
     @if($o->hub)
+      @php $hubIsPublic = $o->hub->is_public && $o->hub->status === 'approved'; @endphp
       <section class="{{ $card }} p-6 sm:p-8" aria-labelledby="posted-h">
         <h2 id="posted-h" class="{{ $h2 }}">Posted by</h2>
-        <a href="/hubs/{{ $o->hub->slug }}" class="flex items-center gap-4 rounded-xl hover:opacity-80 transition {{ $focus }}">
+        <{{ $hubIsPublic ? 'a' : 'div' }} @if($hubIsPublic) href="{{ route('hubs.show', $o->hub->slug) }}" @endif class="flex items-center gap-4 rounded-xl {{ $hubIsPublic ? 'hover:opacity-80 transition '.$focus : '' }}">
           @if($o->hub->logo)
             <img src="{{ $o->hub->logo }}" class="w-14 h-14 shrink-0 rounded-xl object-cover" alt="">
           @else
@@ -82,7 +83,7 @@
             <div class="font-semibold text-[#101E33]">{{ $o->hub->name }}</div>
             @if($o->hub->city || $o->hub->state)<div class="text-sm text-slate-600">{{ implode(', ', array_filter([$o->hub->city, $o->hub->state])) }}</div>@endif
           </div>
-        </a>
+        </{{ $hubIsPublic ? 'a' : 'div' }}>
       </section>
     @endif
   </div>

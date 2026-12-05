@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\User;
 use App\Notifications\ContentSubmitted;
+use App\Support\RichText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -168,12 +169,23 @@ class ContentController extends Controller
             $slugRule->ignore($article->id);
         }
 
-        return $request->validate([
+        $data = $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'topic' => ['required', Rule::in(array_keys(Article::topics()))],
             'excerpt' => ['nullable', 'string', 'max:300'],
             'body' => ['required', 'string', 'min:100'],
-            'cover_image' => ['nullable', 'max:2048'],
+            'cover_image' => [
+                'nullable',
+                Rule::when(
+                    $request->hasFile('cover_image'),
+                    ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+                    ['string', 'max:2048', function (string $attribute, mixed $value, \Closure $fail): void {
+                        if (! str_starts_with((string) $value, '/storage/') && ! filter_var($value, FILTER_VALIDATE_URL)) {
+                            $fail('The cover image must be an uploaded image or a valid URL.');
+                        }
+                    }],
+                ),
+            ],
             'seo_title' => ['nullable', 'string', 'max:70'],
             'seo_description' => ['nullable', 'string', 'max:200'],
             'seo_keywords' => ['nullable', 'string', 'max:255'],
@@ -181,11 +193,15 @@ class ContentController extends Controller
             'slug' => ['nullable', 'alpha_dash', 'max:180', $slugRule],
             'action' => ['nullable', Rule::in(['save', 'submit'])],
         ]);
+
+        $data['body'] = RichText::clean($data['body']) ?? '';
+
+        return $data;
     }
 
     public function uploadImage(Request $request): JsonResponse
     {
-        $request->validate(['upload' => ['required', 'image', 'max:4096']]);
+        $request->validate(['upload' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096']]);
 
         $path = $request->file('upload')->store('articles/images', 'public');
 

@@ -30,7 +30,12 @@ class HomeController extends Controller
             ->get();
         $hubs = Hub::where('status', 'approved')->where('is_verified', true)->latest()->take(6)->get();
         $events = Event::with('category')->where('status', 'published')->where('start_date', '>=', now()->toDateString())->orderBy('start_date')->take(6)->get();
-        $opportunities = Opportunity::with('category')->where('status', 'published')->latest()->take(6)->get();
+        $opportunities = Opportunity::with('category')
+            ->where('status', 'published')
+            ->when(! auth()->user()?->hasActiveMembership(), fn ($query) => $query->where('is_member_only', false))
+            ->latest()
+            ->take(6)
+            ->get();
         $chapters = Chapter::where('status', 'active')->latest()->take(8)->get();
         $articles = Article::approved()
             ->with('author')

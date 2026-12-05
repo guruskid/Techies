@@ -104,13 +104,15 @@
       <h2 class="text-2xl font-bold text-[#101E33] mb-3">Organized by</h2>
       <div class="flex flex-wrap gap-4">
         @if($e->hub)
-          <a href="/hubs/{{ $e->hub->slug }}" class="flex items-center gap-3 hover:opacity-80 transition">
+          @php $hubIsPublic = $e->hub->is_public && $e->hub->status === 'approved'; @endphp
+          <{{ $hubIsPublic ? 'a' : 'div' }} @if($hubIsPublic) href="{{ route('hubs.show', $e->hub->slug) }}" @endif class="flex items-center gap-3 {{ $hubIsPublic ? 'hover:opacity-80 transition' : '' }}">
             @if($e->hub->logo)<img src="{{ $e->hub->logo }}" class="w-12 h-12 rounded-xl object-cover" alt="{{ $e->hub->name }}">@else<div class="w-12 h-12 rounded-xl bg-gradient-to-br from-[#FF5C3D] to-[#101E33] text-white flex items-center justify-center font-bold">{{ strtoupper(substr($e->hub->name,0,1)) }}</div>@endif
             <div><div class="font-semibold text-[#101E33]">{{ $e->hub->name }}</div><div class="text-xs text-slate-500">Technology Hub</div></div>
-          </a>
+          </{{ $hubIsPublic ? 'a' : 'div' }}>
         @endif
         @if($e->chapter)
-          <a href="/chapters/{{ $e->chapter->slug }}" class="flex items-center gap-3 hover:opacity-80 transition">
+          @php $chapterIsActive = $e->chapter->status === 'active'; @endphp
+          <{{ $chapterIsActive ? 'a' : 'div' }} @if($chapterIsActive) href="{{ route('chapters.show', $e->chapter->slug) }}" @endif class="flex items-center gap-3 {{ $chapterIsActive ? 'hover:opacity-80 transition' : '' }}">
             <div class="w-12 h-12 rounded-xl bg-[#101E33] text-white flex items-center justify-center font-bold">{{ strtoupper(substr($e->chapter->name,0,1)) }}</div>
             <div><div class="font-semibold text-[#101E33]">{{ $e->chapter->name }}</div><div class="text-xs text-slate-500">Chapter</div></div>
           </a>

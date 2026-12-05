@@ -12,7 +12,7 @@
     </div>
     {{-- Only published opportunities have a public page --}}
     @if($opportunity->status === 'published')
-      <a href="{{ route('opportunities.show', $opportunity) }}" class="shrink-0 px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 text-center hover:bg-slate-50 transition {{ $focus }}">View on site</a>
+      <a href="{{ route('opportunities.show', $opportunity->slug) }}" class="shrink-0 px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-700 text-center hover:bg-slate-50 transition {{ $focus }}">View on site</a>
     @endif
   </div>
 
