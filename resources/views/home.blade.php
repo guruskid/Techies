@@ -57,7 +57,24 @@
           @if($events->isEmpty() && $opportunities->isEmpty() && $speakerCalls->isEmpty())
             <div class="py-4">
               <p class="font-semibold text-[#101E33]">The community is just getting started.</p>
-              <p class="mt-1 text-sm text-slate-600">New events, opportunities and open calls will appear here as they are announced.</p>
+              <p class="mt-1 text-sm text-slate-600">This snapshot fills up as events, opportunities and open calls are announced.</p>
+              <ul class="mt-3 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                @foreach ([
+                  ['Browse events', 'Meetups, workshops and career clinics', route('events')],
+                  ['Browse opportunities', 'Roles, grants and fellowships', route('opportunities')],
+                  ['See open calls', 'Share a talk at a future meetup', route('speaker-calls.index')],
+                ] as [$label, $hint, $url])
+                  <li>
+                    <a href="{{ $url }}" class="group flex items-center justify-between gap-3 px-3 py-2.5 transition hover:bg-slate-50 {{ $focus }}">
+                      <span class="min-w-0">
+                        <span class="block text-sm font-semibold text-[#101E33] group-hover:text-[#C23A1F]">{{ $label }}</span>
+                        <span class="block truncate text-xs text-slate-500">{{ $hint }}</span>
+                      </span>
+                      <svg class="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#C23A1F]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </a>
+                  </li>
+                @endforeach
+              </ul>
               <div class="mt-3 flex flex-wrap gap-2">
                 <a href="{{ $joinAction['url'] }}" class="rounded-lg bg-[#FF5C3D] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#e94f32] {{ $focus }}">{{ $joinAction['label'] }}</a>
                 <a href="{{ route('chapters') }}" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 {{ $focus }}">Explore chapters</a>
@@ -219,6 +236,11 @@
       'icon' => 'members',
       'title' => 'The first profiles are on the way',
       'copy' => 'Members are joining now. Create your profile to be one of the first people others meet.',
+      'chips' => ['Developers', 'Designers', 'Product', 'Data', 'Founders', 'Students'],
+      'points' => [
+        'A public profile with your work, links and availability',
+        'Find mentors, collaborators and people hiring near you',
+      ],
       'actions' => [
         $joinAction,
         ['label' => 'Explore hubs', 'url' => route('hubs'), 'style' => 'secondary'],
@@ -265,6 +287,11 @@
           'icon' => 'briefcase',
           'title' => 'No open roles just yet',
           'copy' => 'Jobs, internships, grants and fellowships appear here as they open. Members hear about them first.',
+          'chips' => ['Full-time', 'Internships', 'Grants', 'Fellowships', 'Remote'],
+          'points' => [
+            'Roles posted by hubs, startups and community partners',
+            'Members get application help and warm introductions',
+          ],
           'actions' => [
             $joinAction,
             ['label' => 'Browse speaker calls', 'url' => route('speaker-calls.index'), 'style' => 'secondary'],
@@ -289,7 +316,7 @@
           @endforeach
         </ul>
       @else
-        <p class="mt-5 text-sm text-slate-400">New calls are announced regularly.</p>
+        <p class="mt-5 text-sm leading-relaxed text-slate-400">No open calls right now. New calls are announced regularly, and members hear first.</p>
       @endif
       <a href="{{ route('speaker-calls.index') }}" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#FF8A73] hover:text-white">Browse calls <span aria-hidden="true">&rarr;</span></a>
     </aside>
@@ -330,6 +357,11 @@
               'icon' => 'calendar',
               'title' => 'No upcoming events just yet',
               'copy' => 'Meetups, workshops and career clinics are being planned. Members hear about them first.',
+              'chips' => ['Meetups', 'Workshops', 'Hackathons', 'Career clinics'],
+              'points' => [
+                'Free and paid events with clear registration',
+                'Online and in-person across Nigeria',
+              ],
               'actions' => [
                 $joinAction,
                 ['label' => 'Call for speakers', 'url' => route('speaker-calls.index'), 'style' => 'secondary'],
@@ -364,7 +396,16 @@
               <svg class="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#C23A1F]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>
           @empty
-            <p class="text-sm text-slate-600">No hubs yet.</p>
+            @include('partials.empty-state', [
+              'icon' => 'pin',
+              'title' => 'Hubs are being mapped',
+              'copy' => 'Technology hubs across Nigeria are joining the network. Register yours to put it on the map for members nearby.',
+              'chips' => ['Lagos', 'Abuja', 'Port Harcourt', 'Ibadan', 'Kano'],
+              'actions' => [
+                ['label' => 'Register a hub', 'url' => route('hubs.register')],
+                ['label' => 'See all hubs', 'url' => route('hubs'), 'style' => 'secondary'],
+              ],
+            ])
           @endforelse
         </div>
 
@@ -377,6 +418,12 @@
               @endforeach
             </div>
             <a href="{{ route('chapters') }}" class="mt-4 inline-flex text-sm font-semibold text-[#C23A1F] hover:underline">See all chapters</a>
+          </div>
+        @else
+          <div class="mt-6 border-t border-slate-200 pt-5">
+            <p class="section-label">Local first</p>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">Chapters are forming in cities across Nigeria. Join the community and help start one where you are.</p>
+            <a href="{{ route('chapters') }}" class="mt-3 inline-flex text-sm font-semibold text-[#C23A1F] hover:underline {{ $focus }}">See all chapters</a>
           </div>
         @endif
       </aside>
@@ -417,6 +464,11 @@
             'icon' => 'pen',
             'title' => 'The first stories are being written',
             'copy' => 'Tutorials, career lessons and community stories appear here once members publish them.',
+            'chips' => ['Engineering', 'Design', 'Career', 'Community'],
+            'points' => [
+              'Practical lessons from people doing the work',
+              'Written by members and reviewed before publishing',
+            ],
             'actions' => auth()->check()
               ? [
                   ['label' => 'Write an article', 'url' => route('member.content.create')],

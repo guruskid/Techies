@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Article;
+use App\Models\Chapter;
 use App\Models\Event;
+use App\Models\Hub;
 use App\Models\Opportunity;
 use App\Models\User;
 use App\Models\UserProfile;
@@ -24,8 +26,14 @@ class HomePageTest extends TestCase
             ->assertSee('No open roles just yet')
             ->assertSee('No upcoming events just yet')
             ->assertSee('The first stories are being written')
+            ->assertSee('Hubs are being mapped')
+            ->assertSee('Chapters are forming in cities across Nigeria.')
+            ->assertSee('Browse events')
+            ->assertSee('Browse opportunities')
+            ->assertSee('See open calls')
             ->assertSee('Be one of the first members building across Nigeria.')
             ->assertSee(route('membership.show'), false)
+            ->assertSee(route('hubs.register'), false)
             ->assertSee(route('speaker-calls.index'), false);
     }
 
@@ -80,18 +88,39 @@ class HomePageTest extends TestCase
             'published_at' => now(),
         ]);
 
+        Hub::create([
+            'user_id' => $member->id,
+            'name' => 'Yaba Tech Hub',
+            'slug' => 'yaba-tech-hub',
+            'status' => 'approved',
+            'is_verified' => true,
+            'is_public' => true,
+            'city' => 'Lagos',
+            'state' => 'Lagos',
+        ]);
+
+        Chapter::create([
+            'name' => 'Lagos Chapter',
+            'slug' => 'lagos-chapter',
+            'status' => 'active',
+        ]);
+
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Ada Okafor')
             ->assertSee('Lagos Frontend Meetup')
             ->assertSee('Frontend Engineer')
             ->assertSee('My first production release')
+            ->assertSee('Yaba Tech Hub')
+            ->assertSee('Lagos Chapter')
             ->assertDontSee('The community is just getting started.')
             ->assertDontSee('The network is just getting started.')
             ->assertDontSee('The first profiles are on the way')
             ->assertDontSee('No open roles just yet')
             ->assertDontSee('No upcoming events just yet')
             ->assertDontSee('The first stories are being written')
+            ->assertDontSee('Hubs are being mapped')
+            ->assertDontSee('Chapters are forming in cities across Nigeria.')
             ->assertDontSee('Be one of the first members building across Nigeria.');
     }
 }
