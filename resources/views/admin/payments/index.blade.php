@@ -19,23 +19,23 @@
     @endforeach
   </div>
 
-  <form method="GET" action="{{ route('admin.payments.index') }}" class="mb-5 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-4">
-    <label class="text-sm font-medium text-slate-700">Search
+  <form method="GET" action="{{ route('admin.payments.index') }}" class="mb-5 flex flex-nowrap items-end gap-2 overflow-x-auto overscroll-x-contain rounded-2xl border border-slate-200 bg-white p-4">
+    <label class="min-w-[220px] flex-1 text-sm font-medium text-slate-700">Search
       <input type="search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="100" placeholder="Reference, member, email" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D]">
     </label>
-    <label class="text-sm font-medium text-slate-700">Status
+    <label class="w-44 shrink-0 text-sm font-medium text-slate-700">Status
       <select name="status" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D]">
         <option value="">All statuses</option>
         @foreach(['pending', 'success', 'failed', 'refund_pending', 'refund_needs_attention', 'refunded'] as $status)<option value="{{ $status }}" @selected(($filters['status'] ?? '') === $status)>{{ \Illuminate\Support\Str::headline($status) }}</option>@endforeach
       </select>
     </label>
-    <label class="text-sm font-medium text-slate-700">Purpose
+    <label class="w-40 shrink-0 text-sm font-medium text-slate-700">Purpose
       <select name="purpose" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D]">
         <option value="">All payments</option>
         @foreach(['membership', 'event'] as $purpose)<option value="{{ $purpose }}" @selected(($filters['purpose'] ?? '') === $purpose)>{{ \Illuminate\Support\Str::headline($purpose) }}</option>@endforeach
       </select>
     </label>
-    <div class="flex items-end gap-2"><button class="rounded-lg bg-[#101E33] px-4 py-2 font-semibold text-white hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D]">Filter</button><a href="{{ route('admin.payments.index') }}" class="rounded-lg border border-slate-200 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50">Clear</a></div>
+    <div class="flex shrink-0 items-end gap-2"><button class="rounded-lg bg-[#101E33] px-4 py-2 font-semibold text-white hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D]">Filter</button><a href="{{ route('admin.payments.index') }}" class="rounded-lg border border-slate-200 px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50">Clear</a></div>
   </form>
 
   <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

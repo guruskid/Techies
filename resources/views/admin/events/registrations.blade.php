@@ -72,23 +72,23 @@
   @endif
 
   {{-- Filters --}}
-  <nav class="flex flex-wrap gap-2" aria-label="Filter attendees by status">
+  <nav class="flex flex-nowrap gap-2 overflow-x-auto overscroll-x-contain" aria-label="Filter attendees by status">
     @foreach($tabs as $value => $label)
       @php $on = (string) $status === (string) $value; @endphp
       <a href="{{ $tabUrl($value) }}" @if($on) aria-current="page" @endif
-         class="px-3 py-1.5 rounded-full text-sm border {{ $on ? 'bg-[#101E33] border-[#101E33] text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300' }} {{ $focus }}">{{ $label }}</a>
+         class="shrink-0 px-3 py-1.5 rounded-full text-sm border {{ $on ? 'bg-[#101E33] border-[#101E33] text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300' }} {{ $focus }}">{{ $label }}</a>
     @endforeach
   </nav>
 
-  <form method="GET" action="{{ route('admin.events.registrations', $event) }}" role="search" class="mt-4 flex flex-wrap items-end gap-2">
+  <form method="GET" action="{{ route('admin.events.registrations', $event) }}" role="search" class="mt-4 flex flex-nowrap items-end gap-2 overflow-x-auto overscroll-x-contain">
     @if($status)<input type="hidden" name="status" value="{{ $status }}">@endif
-    <div>
+    <div class="shrink-0">
       <label for="search" class="block text-sm font-medium text-slate-700 mb-1">Search attendees</label>
-      <input id="search" type="search" name="search" value="{{ $search }}" placeholder="Name or email" class="{{ $field }} w-64 max-w-full">
+      <input id="search" type="search" name="search" value="{{ $search }}" placeholder="Name or email" class="{{ $field }} w-64">
     </div>
-    <button type="submit" class="px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm font-medium hover:opacity-90 transition {{ $focus }}">Search</button>
+    <button type="submit" class="shrink-0 px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm font-medium hover:opacity-90 transition {{ $focus }}">Search</button>
     @if($search !== '' || $status)
-      <a href="{{ route('admin.events.registrations', $event) }}" class="px-4 py-2 border border-slate-200 rounded-lg text-sm hover:bg-slate-50 {{ $focus }}">Clear</a>
+      <a href="{{ route('admin.events.registrations', $event) }}" class="shrink-0 px-4 py-2 border border-slate-200 rounded-lg text-sm hover:bg-slate-50 {{ $focus }}">Clear</a>
     @endif
   </form>
 

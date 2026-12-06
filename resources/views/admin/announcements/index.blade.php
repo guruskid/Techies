@@ -15,16 +15,16 @@
     <a href="{{ route('admin.announcements.create') }}" class="px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm font-semibold hover:opacity-90 transition {{ $focus }}">New announcement</a>
   </div>
 
-  <form method="GET" class="mb-4 flex flex-wrap gap-2">
-    <input name="search" value="{{ $search }}" placeholder="Search title or body" class="{{ $field }} w-64 max-w-full">
-    <select name="status" class="{{ $field }}">
+  <form method="GET" class="mb-4 flex flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain">
+    <input name="search" value="{{ $search }}" placeholder="Search title or body" class="{{ $field }} w-64 shrink-0">
+    <select name="status" class="{{ $field }} shrink-0">
       <option value="">All statuses</option>
       <option value="published" @selected($status === 'published')>Published</option>
       <option value="draft" @selected($status === 'draft')>Draft</option>
     </select>
-    <button class="px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm {{ $focus }}">Filter</button>
+    <button class="shrink-0 px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm {{ $focus }}">Filter</button>
     @if($search !== '' || $status !== '')
-      <a href="{{ route('admin.announcements.index') }}" class="px-4 py-2 border border-slate-200 rounded-lg text-sm {{ $focus }}">Clear</a>
+      <a href="{{ route('admin.announcements.index') }}" class="shrink-0 px-4 py-2 border border-slate-200 rounded-lg text-sm {{ $focus }}">Clear</a>
     @endif
   </form>
 

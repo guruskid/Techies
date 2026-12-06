@@ -26,17 +26,17 @@
     </div>
   </div>
 
-  <form method="GET" class="mb-4 flex flex-wrap gap-2">
-    <input name="search" value="{{ request('search') }}" placeholder="Search title or description" class="border border-slate-200 rounded-lg px-3 py-2 text-sm">
-    <select name="status" class="border border-slate-200 rounded-lg px-3 py-2 text-sm">
+  <form method="GET" class="mb-4 flex flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain">
+    <input name="search" value="{{ request('search') }}" placeholder="Search title or description" class="shrink-0 border border-slate-200 rounded-lg px-3 py-2 text-sm">
+    <select name="status" class="shrink-0 border border-slate-200 rounded-lg px-3 py-2 text-sm">
       <option value="">All statuses</option>
       @foreach(\App\Models\SpeakerCall::statuses() as $value => $label)
         <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
       @endforeach
     </select>
-    <button class="px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm">Filter</button>
+    <button class="shrink-0 px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm">Filter</button>
     @if(request()->hasAny(['search', 'status']))
-      <a href="{{ route('admin.speaker-calls.index') }}" class="px-4 py-2 border border-slate-200 rounded-lg text-sm">Clear</a>
+      <a href="{{ route('admin.speaker-calls.index') }}" class="shrink-0 px-4 py-2 border border-slate-200 rounded-lg text-sm">Clear</a>
     @endif
   </form>
 

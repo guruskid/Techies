@@ -7,12 +7,12 @@
     <p class="mt-1 text-sm text-slate-500">Moderation, role and settings actions recorded across the platform.</p>
   </div>
 
-  <form method="GET" class="mb-4 flex flex-wrap gap-2">
-    <input name="search" value="{{ request('search') }}" placeholder="Search by admin name or email" class="border border-slate-200 rounded-lg px-3 py-2 text-sm">
-    <input name="action" value="{{ $action }}" placeholder="Action, e.g. content.approved" class="border border-slate-200 rounded-lg px-3 py-2 text-sm">
-    <button class="px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm">Filter</button>
+  <form method="GET" class="mb-4 flex flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain">
+    <input name="search" value="{{ request('search') }}" placeholder="Search by admin name or email" class="shrink-0 border border-slate-200 rounded-lg px-3 py-2 text-sm">
+    <input name="action" value="{{ $action }}" placeholder="Action, e.g. content.approved" class="shrink-0 border border-slate-200 rounded-lg px-3 py-2 text-sm">
+    <button class="shrink-0 px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm">Filter</button>
     @if(request()->hasAny(['search', 'action']))
-      <a href="{{ route('super-admin.audit-logs.index') }}" class="px-4 py-2 border border-slate-200 rounded-lg text-sm">Clear</a>
+      <a href="{{ route('super-admin.audit-logs.index') }}" class="shrink-0 px-4 py-2 border border-slate-200 rounded-lg text-sm">Clear</a>
     @endif
   </form>
 

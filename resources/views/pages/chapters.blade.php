@@ -13,15 +13,14 @@
 
 <div class="max-w-7xl mx-auto px-4 py-8">
 
-  <form method="GET" action="/chapters" role="search" aria-label="Search chapters" class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-100 shadow-sm">
-    <div class="flex flex-col sm:flex-row gap-3 sm:items-end">
-      <div class="flex-1">
-        <label for="search" class="block text-sm font-medium text-slate-700 mb-1">Search</label>
-        <input id="search" type="search" name="search" value="{{ $search }}" placeholder="Chapter name, location..."
-               class="w-full border border-slate-200 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#FF5C3D]">
-      </div>
-      <button type="submit" class="px-6 py-2.5 bg-[#FF5C3D] text-white rounded-lg font-semibold hover:opacity-90 transition {{ $focus }}">Search</button>
+  <form method="GET" action="/chapters" role="search" aria-label="Search chapters"
+        class="flex flex-nowrap items-end gap-2 overflow-x-auto overscroll-x-contain rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
+    <div class="min-w-[220px] flex-1">
+      <label for="search" class="block text-sm font-medium text-slate-700 mb-1">Search</label>
+      <input id="search" type="search" name="search" value="{{ $search }}" placeholder="Chapter name, location..."
+             class="w-full border border-slate-200 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#FF5C3D]">
     </div>
+    <button type="submit" class="shrink-0 rounded-lg bg-[#FF5C3D] px-6 py-2.5 font-semibold text-white transition hover:opacity-90 {{ $focus }}">Search</button>
   </form>
 
   @if($search)

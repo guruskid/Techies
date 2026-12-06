@@ -5,7 +5,7 @@
 @section('content')
 @php
   $focus = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D] focus-visible:ring-offset-2';
-  $chip = 'px-3 py-1.5 rounded-full text-sm border transition '.$focus;
+  $chip = 'shrink-0 px-3 py-1.5 rounded-full text-sm border transition '.$focus;
   $chipOn = 'bg-[#101E33] text-white border-[#101E33]';
   $chipOff = 'border-slate-200 text-slate-700 bg-white hover:border-[#FF5C3D]';
   $filtered = $search || $activeTopic;
@@ -23,18 +23,18 @@
 ])
 
 <section class="max-w-7xl mx-auto px-4 pt-8">
-  <form method="GET" action="{{ route('articles') }}" role="search" class="flex flex-col sm:flex-row gap-2 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+  <form method="GET" action="{{ route('articles') }}" role="search" class="flex flex-nowrap items-center gap-2 overflow-x-auto overscroll-x-contain rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
     @if($activeTopic)<input type="hidden" name="topic" value="{{ $activeTopic }}">@endif
     <label for="article-search" class="sr-only">Search articles</label>
     <input id="article-search" type="search" name="search" value="{{ $search }}" placeholder="Search articles"
-           class="w-full flex-1 rounded-xl border border-slate-200 bg-[#F9FAFC] px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#FF5C3D]">
-    <button type="submit" class="rounded-xl bg-[#101E33] px-5 py-3 font-semibold text-white transition hover:bg-[#1A2C48]">Search</button>
+           class="min-w-[220px] flex-1 rounded-xl border border-slate-200 bg-[#F9FAFC] px-4 py-3 text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#FF5C3D]">
+    <button type="submit" class="shrink-0 rounded-xl bg-[#101E33] px-5 py-3 font-semibold text-white transition hover:bg-[#1A2C48]">Search</button>
   </form>
 </section>
 
 {{-- Topics --}}
 <section class="max-w-7xl mx-auto px-4 pt-8 pb-6" aria-label="Filter by topic">
-  <nav class="flex flex-wrap gap-2">
+  <nav class="flex flex-nowrap gap-2 overflow-x-auto overscroll-x-contain" aria-label="Article topics">
     <a href="{{ $withSearch([]) }}" @if(! $activeTopic) aria-current="page" @endif class="{{ $chip }} {{ ! $activeTopic ? $chipOn : $chipOff }}">All topics</a>
     @foreach($topics as $key => $topic)
       <a href="{{ $withSearch(['topic' => $key]) }}" @if($activeTopic === $key) aria-current="page" @endif class="{{ $chip }} {{ $activeTopic === $key ? $chipOn : $chipOff }}">{{ $topic['label'] }}</a>

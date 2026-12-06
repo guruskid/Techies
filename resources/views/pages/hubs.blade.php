@@ -9,13 +9,13 @@
   ],
 ])
 <div class="max-w-7xl mx-auto px-4 py-8">
-  <form method="GET" class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-    <div class="grid md:grid-cols-12 gap-3 items-end">
-      <div class="md:col-span-5">
+  <form method="GET" class="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
+    <div class="flex flex-nowrap items-end gap-2 overflow-x-auto overscroll-x-contain">
+      <div class="min-w-[220px] flex-1">
         <label for="hub-search" class="block text-xs font-medium text-slate-500 mb-1">Search</label>
         <input id="hub-search" name="search" value="{{ $search ?? '' }}" placeholder="Hub name, city, description..." class="w-full border border-slate-200 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#FF5C3D]">
       </div>
-      <div class="md:col-span-3">
+      <div class="w-36 shrink-0">
         <label class="block text-xs font-medium text-slate-500 mb-1">State</label>
         <select name="state" class="w-full border border-slate-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#FF5C3D]">
           <option value="">All states</option>
@@ -24,7 +24,7 @@
           @endforeach
         </select>
       </div>
-      <div class="md:col-span-3">
+      <div class="w-44 shrink-0">
         <label for="organization_type" class="block text-xs font-medium text-slate-500 mb-1">Hub type</label>
         <select id="organization_type" name="organization_type" onchange="this.form.submit()" class="w-full border border-slate-200 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#FF5C3D]">
           <option value="">All hub types</option>
@@ -33,9 +33,7 @@
           @endforeach
         </select>
       </div>
-      <div class="md:col-span-1">
-        <button class="w-full px-4 py-2.5 bg-[#FF5C3D] text-white rounded-lg font-semibold hover:opacity-90 transition">Search</button>
-      </div>
+      <button class="shrink-0 rounded-lg bg-[#FF5C3D] px-5 py-2.5 font-semibold text-white hover:opacity-90 transition">Search</button>
     </div>
     @if(($search ?? '') || ($state ?? '') || ($organizationType ?? ''))
       <div class="mt-3 text-sm text-slate-500">Showing filtered hubs. <a href="{{ route('hubs') }}" class="text-[#FF5C3D] hover:underline">Clear filters</a></div>

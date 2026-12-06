@@ -56,53 +56,49 @@
 <div class="max-w-7xl mx-auto px-4 py-8">
 
   {{-- Filters --}}
-  <form method="GET" action="/members" role="search" aria-label="Search members" class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-100 shadow-sm space-y-4">
-    <div class="flex flex-col sm:flex-row gap-3 sm:items-end">
-      <div class="flex-1">
-        <label for="search" class="{{ $labelClass }}">Search</label>
-        <input id="search" type="search" name="search" value="{{ $search }}" placeholder="Name, title, skill, city..." class="{{ $fieldClass }} px-4">
-      </div>
-      <button type="submit" class="px-6 py-2.5 bg-[#FF5C3D] text-white rounded-lg font-semibold hover:opacity-90 transition {{ $focus }}">Search</button>
+  <form method="GET" action="/members" role="search" aria-label="Search members"
+        class="flex flex-nowrap items-end gap-2 overflow-x-auto overscroll-x-contain rounded-2xl border border-slate-100 bg-white p-4 shadow-sm sm:p-5">
+    <div class="min-w-[220px] flex-1">
+      <label for="search" class="{{ $labelClass }}">Search</label>
+      <input id="search" type="search" name="search" value="{{ $search }}" placeholder="Name, title, skill, city..." class="{{ $fieldClass }} px-4">
     </div>
-
-    <div class="grid sm:grid-cols-3 gap-3">
-      <div>
-        <label for="technology" class="{{ $labelClass }}">Technology</label>
-        <select id="technology" name="technology" onchange="this.form.submit()" class="{{ $fieldClass }}">
-          <option value="">All technologies</option>
-          @foreach ($withSelected($technologies, $technology) as $t)
-            <option value="{{ $t }}" @selected($technology === $t)>{{ $t }}</option>
-          @endforeach
-        </select>
-      </div>
-      <div>
-        <label for="state" class="{{ $labelClass }}">State</label>
-        <select id="state" name="state" onchange="this.form.submit()" class="{{ $fieldClass }}">
-          <option value="">All states</option>
-          @foreach ($withSelected($states, $state) as $st)
-            <option value="{{ $st }}" @selected($state === $st)>{{ $st }}</option>
-          @endforeach
-        </select>
-      </div>
-      <div>
-        <label for="experience" class="{{ $labelClass }}">Experience</label>
-        <select id="experience" name="experience" onchange="this.form.submit()" class="{{ $fieldClass }}">
-          <option value="">All levels</option>
-          @foreach ($withSelected($levels, $experience) as $e)
-            <option value="{{ $e }}" @selected($experience === $e)>{{ $e }}</option>
-          @endforeach
-        </select>
-      </div>
-      <div class="sm:col-span-3">
-        <label for="open_to" class="{{ $labelClass }}">Open to</label>
-        <select id="open_to" name="open_to" onchange="this.form.submit()" class="{{ $fieldClass }}">
-          <option value="">Anyone</option>
-          @foreach(['open_to_work' => 'Open to work', 'open_to_mentor' => 'Open to mentor', 'open_to_collaborate' => 'Open to collaborate', 'available_for_speaking' => 'Available for speaking', 'hiring' => 'Hiring'] as $value => $labelText)
-            <option value="{{ $value }}" @selected($openTo === $value)>{{ $labelText }}</option>
-          @endforeach
-        </select>
-      </div>
+    <div class="w-48 shrink-0">
+      <label for="technology" class="{{ $labelClass }}">Technology</label>
+      <select id="technology" name="technology" onchange="this.form.submit()" class="{{ $fieldClass }}">
+        <option value="">All technologies</option>
+        @foreach ($withSelected($technologies, $technology) as $t)
+          <option value="{{ $t }}" @selected($technology === $t)>{{ $t }}</option>
+        @endforeach
+      </select>
     </div>
+    <div class="w-36 shrink-0">
+      <label for="state" class="{{ $labelClass }}">State</label>
+      <select id="state" name="state" onchange="this.form.submit()" class="{{ $fieldClass }}">
+        <option value="">All states</option>
+        @foreach ($withSelected($states, $state) as $st)
+          <option value="{{ $st }}" @selected($state === $st)>{{ $st }}</option>
+        @endforeach
+      </select>
+    </div>
+    <div class="w-36 shrink-0">
+      <label for="experience" class="{{ $labelClass }}">Experience</label>
+      <select id="experience" name="experience" onchange="this.form.submit()" class="{{ $fieldClass }}">
+        <option value="">All levels</option>
+        @foreach ($withSelected($levels, $experience) as $e)
+          <option value="{{ $e }}" @selected($experience === $e)>{{ $e }}</option>
+        @endforeach
+      </select>
+    </div>
+    <div class="w-48 shrink-0">
+      <label for="open_to" class="{{ $labelClass }}">Open to</label>
+      <select id="open_to" name="open_to" onchange="this.form.submit()" class="{{ $fieldClass }}">
+        <option value="">Anyone</option>
+        @foreach(['open_to_work' => 'Open to work', 'open_to_mentor' => 'Open to mentor', 'open_to_collaborate' => 'Open to collaborate', 'available_for_speaking' => 'Available for speaking', 'hiring' => 'Hiring'] as $value => $labelText)
+          <option value="{{ $value }}" @selected($openTo === $value)>{{ $labelText }}</option>
+        @endforeach
+      </select>
+    </div>
+    <button type="submit" class="shrink-0 rounded-lg bg-[#FF5C3D] px-6 py-2.5 font-semibold text-white transition hover:opacity-90 {{ $focus }}">Search</button>
   </form>
 
   {{-- Active filters --}}

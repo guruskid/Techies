@@ -5,10 +5,10 @@
   <header class="mb-8 rounded-3xl bg-[#101E33] p-6 text-white sm:p-10">
     <p class="text-xs font-bold uppercase tracking-widest text-[#FFB4A4]">Explore the network</p>
     <h1 class="mt-2 font-display text-3xl font-extrabold">Search Meet with the Techies</h1>
-    <form method="GET" action="{{ route('search') }}" role="search" class="mt-6 flex flex-col gap-3 sm:flex-row">
+    <form method="GET" action="{{ route('search') }}" role="search" class="mt-6 flex flex-nowrap items-center gap-3 overflow-x-auto overscroll-x-contain">
       <label for="search-query" class="sr-only">Search members, hubs, events, and opportunities</label>
-      <input id="search-query" type="search" name="q" value="{{ $search }}" minlength="2" maxlength="100" required placeholder="Try a skill, city, event, or role" class="min-w-0 flex-1 rounded-xl border border-white/20 bg-white px-4 py-3 text-[#101E33] placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D]">
-      <button class="rounded-xl bg-[#FF5C3D] px-6 py-3 font-semibold text-white hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Search</button>
+      <input id="search-query" type="search" name="q" value="{{ $search }}" minlength="2" maxlength="100" required placeholder="Try a skill, city, event, or role" class="min-w-[220px] flex-1 rounded-xl border border-white/20 bg-white px-4 py-3 text-[#101E33] placeholder:text-slate-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D]">
+      <button class="shrink-0 rounded-xl bg-[#FF5C3D] px-6 py-3 font-semibold text-white hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Search</button>
     </form>
     @error('q')<p class="mt-2 text-sm text-red-200" role="alert">{{ $message }}</p>@enderror
   </header>

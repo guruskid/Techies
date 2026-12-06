@@ -40,13 +40,13 @@
   </div>
 
   {{-- Summary cards, each one a filter --}}
-  <nav class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6" aria-label="Filter by review status">
+  <nav class="mb-6 flex flex-nowrap gap-3 overflow-x-auto overscroll-x-contain" aria-label="Filter by review status">
     @foreach($cards as [$label, $value, $colour, $params])
       @php
         $on = $curStatus === ($params['status'] ?? '') && $curApproval === ($params['approval'] ?? '');
       @endphp
       <a href="{{ $keep($params) }}" @if($on) aria-current="page" @endif
-         class="block bg-white rounded-2xl p-5 border shadow-sm transition {{ $on ? 'border-[#101E33] ring-1 ring-[#101E33]' : 'border-slate-100 hover:border-slate-300' }} {{ $focus }}">
+         class="block w-40 shrink-0 bg-white rounded-2xl p-5 border shadow-sm transition {{ $on ? 'border-[#101E33] ring-1 ring-[#101E33]' : 'border-slate-100 hover:border-slate-300' }} {{ $focus }}">
         <div class="text-xs text-slate-600">{{ $label }}</div>
         <div class="mt-1 text-2xl font-bold tabular-nums {{ $colour }}">{{ number_format((int) $value) }}</div>
       </a>
@@ -54,13 +54,13 @@
   </nav>
 
   {{-- Search and secondary filters --}}
-  <form method="GET" action="{{ route('admin.content.index') }}" role="search" class="mb-4 flex flex-wrap items-end gap-2">
+  <form method="GET" action="{{ route('admin.content.index') }}" role="search" class="mb-4 flex flex-nowrap items-end gap-2 overflow-x-auto overscroll-x-contain">
     @if($curStatus)<input type="hidden" name="status" value="{{ $curStatus }}">@endif
-    <div>
+    <div class="shrink-0">
       <label for="search" class="block text-sm font-medium text-slate-700 mb-1">Search articles</label>
-      <input id="search" type="search" name="search" value="{{ request('search') }}" placeholder="Title or author" class="{{ $field }} w-60 max-w-full">
+      <input id="search" type="search" name="search" value="{{ request('search') }}" placeholder="Title or author" class="{{ $field }} w-60">
     </div>
-    <div>
+    <div class="shrink-0">
       <label for="topic" class="block text-sm font-medium text-slate-700 mb-1">Topic</label>
       <select id="topic" name="topic" onchange="this.form.submit()" class="{{ $field }}">
         <option value="">All topics</option>
@@ -69,7 +69,7 @@
         @endforeach
       </select>
     </div>
-    <div>
+    <div class="shrink-0">
       <label for="approval" class="block text-sm font-medium text-slate-700 mb-1">Reviewer</label>
       <select id="approval" name="approval" onchange="this.form.submit()" class="{{ $field }}">
         <option value="">Any reviewer</option>
@@ -77,9 +77,9 @@
         <option value="super_admin" @selected($curApproval === 'super_admin')>Super admin review</option>
       </select>
     </div>
-    <button type="submit" class="px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm font-medium hover:opacity-90 transition {{ $focus }}">Search</button>
+    <button type="submit" class="shrink-0 px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm font-medium hover:opacity-90 transition {{ $focus }}">Search</button>
     @if(request()->hasAny(['search', 'status', 'topic', 'approval']))
-      <a href="{{ route('admin.content.index') }}" class="px-4 py-2 border border-slate-200 rounded-lg text-sm hover:bg-slate-50 {{ $focus }}">Clear all</a>
+      <a href="{{ route('admin.content.index') }}" class="shrink-0 px-4 py-2 border border-slate-200 rounded-lg text-sm hover:bg-slate-50 {{ $focus }}">Clear all</a>
     @endif
   </form>
 

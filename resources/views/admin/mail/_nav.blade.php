@@ -13,10 +13,10 @@
     ['label' => 'Accounts', 'route' => 'admin.mail.accounts.index', 'active' => request()->routeIs('admin.mail.accounts.*')],
   ];
 @endphp
-<nav class="flex flex-wrap gap-2 mb-6" aria-label="Mail sections">
+<nav class="flex flex-nowrap gap-2 mb-6 overflow-x-auto overscroll-x-contain" aria-label="Mail sections">
   @foreach($mailTabs as $tab)
     <a href="{{ route($tab['route']) }}" @if($tab['active']) aria-current="page" @endif
-       class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm border transition
+       class="inline-flex shrink-0 items-center gap-2 px-3.5 py-2 rounded-full text-sm border transition
               {{ $tab['active'] ? 'bg-[#101E33] border-[#101E33] text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300' }}
               focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5C3D]">
       {{ $tab['label'] }}

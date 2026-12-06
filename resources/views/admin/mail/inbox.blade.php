@@ -14,12 +14,12 @@
 
   @include('admin.mail._nav')
 
-  <form method="GET" action="{{ route('admin.mail.inbox') }}" role="search" class="flex flex-wrap items-end gap-2 mb-4">
-    <div>
+  <form method="GET" action="{{ route('admin.mail.inbox') }}" role="search" class="mb-4 flex flex-nowrap items-end gap-2 overflow-x-auto overscroll-x-contain">
+    <div class="shrink-0">
       <label for="search" class="block text-sm font-medium text-slate-700 mb-1">Search replies</label>
-      <input id="search" type="search" name="search" value="{{ $search }}" placeholder="Subject, name or email" class="{{ $field }} w-64 max-w-full">
+      <input id="search" type="search" name="search" value="{{ $search }}" placeholder="Subject, name or email" class="{{ $field }} w-64">
     </div>
-    <div>
+    <div class="shrink-0">
       <label for="account" class="block text-sm font-medium text-slate-700 mb-1">Mailbox</label>
       <select id="account" name="account" class="{{ $field }}">
         <option value="">All mailboxes</option>
@@ -28,13 +28,13 @@
         @endforeach
       </select>
     </div>
-    <label class="flex items-center gap-2 text-sm text-slate-700 py-2">
+    <label class="flex shrink-0 items-center gap-2 py-2 text-sm text-slate-700">
       <input type="checkbox" name="unread" value="1" @checked($unreadOnly) class="rounded text-[#FF5C3D] focus:ring-[#FF5C3D]">
       Unread only
     </label>
-    <button type="submit" class="px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm font-medium hover:opacity-90 transition {{ $focus }}">Filter</button>
+    <button type="submit" class="shrink-0 px-4 py-2 bg-[#FF5C3D] text-white rounded-lg text-sm font-medium hover:opacity-90 transition {{ $focus }}">Filter</button>
     @if($search !== '' || $accountFilter || $unreadOnly)
-      <a href="{{ route('admin.mail.inbox') }}" class="px-4 py-2 border border-slate-200 rounded-lg text-sm hover:bg-slate-50 {{ $focus }}">Clear</a>
+      <a href="{{ route('admin.mail.inbox') }}" class="shrink-0 px-4 py-2 border border-slate-200 rounded-lg text-sm hover:bg-slate-50 {{ $focus }}">Clear</a>
     @endif
   </form>
 

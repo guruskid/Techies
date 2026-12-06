@@ -33,24 +33,24 @@
   <p class="text-sm text-slate-500 mt-1">Review, approve and manage technology hubs.</p>
 
   {{-- Status tabs --}}
-  <nav class="mt-6 flex flex-wrap gap-2" aria-label="Filter by status">
+  <nav class="mt-6 flex flex-nowrap gap-2 overflow-x-auto overscroll-x-contain" aria-label="Filter by status">
     @foreach([null => 'All'] + array_combine($statuses, array_map('ucfirst', $statuses)) as $value => $label)
       @php $on = ($current ?: null) === ($value ?: null); @endphp
       <a href="{{ $tab($value) }}" @if($on) aria-current="page" @endif
-         class="px-3 py-1.5 rounded-full text-sm border {{ $on ? 'bg-[#101E33] border-[#101E33] text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300' }} {{ $focus }}">{{ $label }}</a>
+         class="shrink-0 px-3 py-1.5 rounded-full text-sm border {{ $on ? 'bg-[#101E33] border-[#101E33] text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300' }} {{ $focus }}">{{ $label }}</a>
     @endforeach
   </nav>
 
   {{-- Search --}}
-  <form method="GET" action="{{ route('admin.hubs.index') }}" role="search" class="mt-4 mb-4 flex flex-wrap items-end gap-2">
+  <form method="GET" action="{{ route('admin.hubs.index') }}" role="search" class="mt-4 mb-4 flex flex-nowrap items-end gap-2 overflow-x-auto overscroll-x-contain">
     @if($current)<input type="hidden" name="status" value="{{ $current }}">@endif
-    <div>
+    <div class="shrink-0">
       <label for="search" class="block text-sm font-medium text-slate-700 mb-1">Search hubs</label>
-      <input id="search" type="search" name="search" value="{{ request('search') }}" placeholder="Hub name" class="{{ $field }} w-64 max-w-full">
+      <input id="search" type="search" name="search" value="{{ request('search') }}" placeholder="Hub name" class="{{ $field }} w-64">
     </div>
-    <button type="submit" class="px-4 py-2 bg-[#FF5C3D] text-white rounded-lg font-medium hover:opacity-90 transition {{ $focus }}">Search</button>
+    <button type="submit" class="shrink-0 px-4 py-2 bg-[#FF5C3D] text-white rounded-lg font-medium hover:opacity-90 transition {{ $focus }}">Search</button>
     @if(request()->hasAny(['search', 'status']))
-      <a href="{{ route('admin.hubs.index') }}" class="px-4 py-2 border border-slate-200 rounded-lg hover:bg-slate-50 {{ $focus }}">Clear</a>
+      <a href="{{ route('admin.hubs.index') }}" class="shrink-0 px-4 py-2 border border-slate-200 rounded-lg hover:bg-slate-50 {{ $focus }}">Clear</a>
     @endif
   </form>
 
