@@ -6,6 +6,9 @@
   $membershipFee = (int) \App\Models\Setting::value('membership_fee', '15000');
   $membershipCurrency = (string) \App\Models\Setting::value('membership_currency', 'NGN');
   $membershipPrice = $membershipCurrency === 'NGN' ? '₦'.number_format($membershipFee) : $membershipCurrency.' '.number_format($membershipFee);
+  $joinAction = auth()->check()
+      ? ['label' => 'Complete your profile', 'url' => route('profile.edit')]
+      : ['label' => 'Become a member', 'url' => route('membership.show')];
 @endphp
 
 {{-- Hero --}}
@@ -51,6 +54,17 @@
         </div>
 
         <div class="divide-y divide-slate-100">
+          @if($events->isEmpty() && $opportunities->isEmpty() && $speakerCalls->isEmpty())
+            <div class="py-4">
+              <p class="font-semibold text-[#101E33]">The community is just getting started.</p>
+              <p class="mt-1 text-sm text-slate-600">New events, opportunities and open calls will appear here as they are announced.</p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <a href="{{ $joinAction['url'] }}" class="rounded-lg bg-[#FF5C3D] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#e94f32] {{ $focus }}">{{ $joinAction['label'] }}</a>
+                <a href="{{ route('chapters') }}" class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 {{ $focus }}">Explore chapters</a>
+              </div>
+            </div>
+          @endif
+
           @if($events->isNotEmpty())
             @php $nextEvent = $events->first(); @endphp
             <a href="{{ route('events.show', $nextEvent->slug) }}" class="flex items-center gap-4 py-4 transition hover:bg-slate-50/80 {{ $focus }} rounded-lg">
@@ -99,16 +113,21 @@
         </div>
 
         <div class="flex items-center gap-3 border-t border-slate-100 pt-4">
-          <div class="flex shrink-0 -space-x-2">
-            @foreach($members->take(4) as $member)
-              @if($member->profile?->avatar)
-                <img src="{{ $member->profile->avatar }}" alt="" class="h-8 w-8 rounded-full border-2 border-white object-cover">
-              @else
-                <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#101E33] text-[10px] font-bold text-white">{{ strtoupper(substr($member->name, 0, 1)) }}</span>
-              @endif
-            @endforeach
-          </div>
-          <p class="text-xs text-slate-500">{{ number_format((int) $stats['members']) }} members building across Nigeria.</p>
+          @if($members->isNotEmpty())
+            <div class="flex shrink-0 -space-x-2">
+              @foreach($members->take(4) as $member)
+                @if($member->profile?->avatar)
+                  <img src="{{ $member->profile->avatar }}" alt="" class="h-8 w-8 rounded-full border-2 border-white object-cover">
+                @else
+                  <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#101E33] text-[10px] font-bold text-white">{{ strtoupper(substr($member->name, 0, 1)) }}</span>
+                @endif
+              @endforeach
+            </div>
+            <p class="text-xs text-slate-500">{{ number_format((int) $stats['members']) }} {{ \Illuminate\Support\Str::plural('member', (int) $stats['members']) }} building across Nigeria.</p>
+          @else
+            <p class="flex-1 text-xs text-slate-500">Be one of the first members building across Nigeria.</p>
+            <a href="{{ $joinAction['url'] }}" class="shrink-0 text-xs font-semibold text-[#C23A1F] hover:underline {{ $focus }}">{{ $joinAction['label'] }}</a>
+          @endif
         </div>
       </div>
     </div>
@@ -117,14 +136,21 @@
 
 {{-- Stats --}}
 <section class="border-b border-slate-200 bg-slate-50" aria-label="Community at a glance">
-  <dl class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-2 md:grid-cols-4 gap-6">
-    @foreach (['members' => 'Members', 'hubs' => 'Verified hubs', 'chapters' => 'Chapters', 'events' => 'Events hosted'] as $key => $label)
-      <div>
-        <dd class="font-display text-3xl font-extrabold text-[#101E33] tabular-nums">{{ number_format((int) $stats[$key]) }}</dd>
-        <dt class="mt-1 text-sm text-slate-500">{{ $label }}</dt>
-      </div>
-    @endforeach
-  </dl>
+  @if(array_sum($stats) > 0)
+    <dl class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-2 md:grid-cols-4 gap-6">
+      @foreach (['members' => 'Members', 'hubs' => 'Verified hubs', 'chapters' => 'Chapters', 'events' => 'Events hosted'] as $key => $label)
+        <div>
+          <dd class="font-display text-3xl font-extrabold text-[#101E33] tabular-nums">{{ number_format((int) $stats[$key]) }}</dd>
+          <dt class="mt-1 text-sm text-slate-500">{{ $label }}</dt>
+        </div>
+      @endforeach
+    </dl>
+  @else
+    <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <p class="text-sm text-slate-600">The network is just getting started. These numbers update automatically as members, hubs, chapters and events join.</p>
+      <a href="{{ $joinAction['url'] }}" class="shrink-0 text-sm font-semibold text-[#C23A1F] hover:underline {{ $focus }}">{{ $joinAction['label'] }}</a>
+    </div>
+  @endif
 </section>
 
 {{-- Value pillars --}}
@@ -189,7 +215,15 @@
       </div>
     </div>
   @else
-    <p class="text-slate-600">Member profiles will appear here soon.</p>
+    @include('partials.empty-state', [
+      'icon' => 'members',
+      'title' => 'The first profiles are on the way',
+      'copy' => 'Members are joining now. Create your profile to be one of the first people others meet.',
+      'actions' => [
+        $joinAction,
+        ['label' => 'Explore hubs', 'url' => route('hubs'), 'style' => 'secondary'],
+      ],
+    ])
   @endif
 </section>
 
@@ -227,7 +261,15 @@
           </div>
         </div>
       @else
-        <p class="text-slate-600">No opportunities yet.</p>
+        @include('partials.empty-state', [
+          'icon' => 'briefcase',
+          'title' => 'No open roles just yet',
+          'copy' => 'Jobs, internships, grants and fellowships appear here as they open. Members hear about them first.',
+          'actions' => [
+            $joinAction,
+            ['label' => 'Browse speaker calls', 'url' => route('speaker-calls.index'), 'style' => 'secondary'],
+          ],
+        ])
       @endif
     </div>
 
@@ -284,7 +326,15 @@
               <svg class="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#C23A1F]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </a>
           @empty
-            <p class="rounded-2xl border border-dashed border-slate-200 bg-[#F9FAFC] p-6 text-slate-600">No upcoming events yet. Check back soon.</p>
+            @include('partials.empty-state', [
+              'icon' => 'calendar',
+              'title' => 'No upcoming events just yet',
+              'copy' => 'Meetups, workshops and career clinics are being planned. Members hear about them first.',
+              'actions' => [
+                $joinAction,
+                ['label' => 'Call for speakers', 'url' => route('speaker-calls.index'), 'style' => 'secondary'],
+              ],
+            ])
           @endforelse
         </div>
       </div>
@@ -362,7 +412,22 @@
           </div>
         </a>
       @empty
-        <p class="text-slate-600 md:col-span-3">No articles yet.</p>
+        <div class="md:col-span-3">
+          @include('partials.empty-state', [
+            'icon' => 'pen',
+            'title' => 'The first stories are being written',
+            'copy' => 'Tutorials, career lessons and community stories appear here once members publish them.',
+            'actions' => auth()->check()
+              ? [
+                  ['label' => 'Write an article', 'url' => route('member.content.create')],
+                  ['label' => 'Read community guidelines', 'url' => route('community_guidelines'), 'style' => 'secondary'],
+                ]
+              : [
+                  $joinAction,
+                  ['label' => 'Read community guidelines', 'url' => route('community_guidelines'), 'style' => 'secondary'],
+                ],
+          ])
+        </div>
       @endforelse
     </div>
   </div>
