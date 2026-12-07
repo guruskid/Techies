@@ -1,0 +1,2 @@
+{{ $slot }}
+{{ config('app.url') }}
