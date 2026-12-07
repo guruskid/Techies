@@ -544,12 +544,22 @@
         {{-- 9. Visibility --}}
         <section class="space-y-2" aria-labelledby="sec-visibility">
           <h2 id="sec-visibility" class="text-lg font-bold text-[#101E33]">Visibility</h2>
-          <label for="is_public" class="flex items-start gap-3 text-sm text-slate-700">
-            <input type="checkbox" name="is_public" id="is_public" value="1" @checked(old('is_public', $profile->is_public)) class="mt-0.5 rounded text-[#FF5C3D] focus:ring-[#FF5C3D]">
-            <span>Make my profile public and discoverable
-              <span class="block text-xs text-slate-500">Turn this on so other members and visitors can find you.</span>
-            </span>
-          </label>
+          @if($user->hasActiveMembership())
+            <label for="is_public" class="flex items-start gap-3 text-sm text-slate-700">
+              <input type="checkbox" name="is_public" id="is_public" value="1" @checked(old('is_public', $profile->is_public)) class="mt-0.5 rounded text-[#FF5C3D] focus:ring-[#FF5C3D]">
+              <span>Make my profile public and discoverable
+                <span class="block text-xs text-slate-500">Turn this on so other members and visitors can find you.</span>
+              </span>
+            </label>
+          @else
+            <div class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+              <p class="font-semibold">Public profiles are a member benefit</p>
+              <p class="mt-1 text-xs text-amber-800">Complete your one-time membership payment to make your profile public and discoverable by other members and visitors.</p>
+              <a href="{{ route('membership.show') }}" class="mt-3 inline-flex items-center gap-1 font-semibold text-[#C23A1F] hover:underline">
+                Complete membership <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          @endif
         </section>
 
         {{-- 9b. Availability signals --}}

@@ -121,7 +121,15 @@ class MyProfileController extends Controller
             );
         }
 
-        $profile->is_public = $request->boolean('is_public');
+        // Publishing a profile is a membership benefit. Staff and paid/exempt
+        // members may make their profile public; everyone else stays private.
+        $canPublishProfile = $user->hasActiveMembership();
+
+        if ($request->boolean('is_public') && ! $canPublishProfile) {
+            session()->flash('error', 'An active membership is required to make your profile public. Complete your membership to enable visibility.');
+        }
+
+        $profile->is_public = $canPublishProfile && $request->boolean('is_public');
         $profile->weekly_digest = $request->boolean('weekly_digest');
         if ($request->boolean('notification_preferences_present')) {
             $profile->notification_preferences = collect(['events', 'opportunities', 'applications', 'mentorship', 'membership', 'community'])
