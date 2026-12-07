@@ -2,6 +2,7 @@
   $user = auth()->user();
   $accountLinks = [
     ['Passport', route('passport.show'), request()->routeIs('passport.*')],
+    ['Wrapped', route('wrapped.show'), request()->routeIs('wrapped.*')],
     ['Profile', route('profile.edit'), request()->routeIs('profile.*')],
     ['Membership', route('membership.show'), request()->routeIs('membership.*')],
     ['Saved items', route('bookmarks.index'), request()->routeIs('bookmarks.*')],

@@ -59,12 +59,14 @@ use App\Http\Controllers\Member\ProfileController;
 use App\Http\Controllers\Member\ReferralController;
 use App\Http\Controllers\Member\ShowcaseController;
 use App\Http\Controllers\Member\SpotlightController;
+use App\Http\Controllers\Member\WrappedController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\Opportunity\OpportunityController;
 use App\Http\Controllers\PaystackPaymentController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\PublicDirectoryController;
 use App\Http\Controllers\PublicSearchController;
+use App\Http\Controllers\PublicWrappedController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SpeakerCallController;
 use App\Http\Controllers\SuperAdmin\AuditLogController as SuperAdminAuditLogController;
@@ -216,6 +218,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware('throttle:20,1')
         ->name('connections.destroy');
     Route::get('/passport', [PassportController::class, 'show'])->name('passport.show');
+    Route::get('/wrapped/{year?}', [WrappedController::class, 'show'])->whereNumber('year')->name('wrapped.show');
     Route::get('/feedback', [FeedbackController::class, 'show'])->name('feedback.show');
     Route::post('/feedback', [FeedbackController::class, 'store'])->name('feedback.store');
     Route::middleware('membership')->group(function () {
@@ -496,6 +499,9 @@ Route::post('/speaker-calls/{speakerCall:slug}', [SpeakerCallController::class, 
 Route::get('/opportunities/{slug}', [OpportunityController::class, 'show'])->name('opportunities.show');
 Route::post('/opportunities/{opportunity:slug}/apply', [OpportunityController::class, 'apply'])->middleware(['auth', 'verified', 'membership'])->name('opportunities.apply');
 Route::get('/opportunities', [PublicDirectoryController::class, 'opportunities'])->name('opportunities');
+Route::get('/wrapped/{username}/{year?}', [PublicWrappedController::class, 'show'])
+    ->whereNumber('year')
+    ->name('wrapped.public');
 Route::get('/members/{username}', [ProfileController::class, 'show'])->name('members.show');
 Route::post('/members/{username}/contact', [ProfileController::class, 'contact'])
     ->middleware('throttle:5,1')

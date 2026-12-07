@@ -24,6 +24,21 @@
     @endif
   </div>
 
+  {{-- Year in review --}}
+  <section class="mb-8 overflow-hidden rounded-2xl bg-[#101E33] p-6 text-white shadow-xl" aria-labelledby="wrapped-h">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="flex items-start gap-4">
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FF5C3D]/20 text-2xl" aria-hidden="true">✨</span>
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF8A72]">Your year in review</p>
+          <h2 id="wrapped-h" class="mt-1 font-display text-lg font-bold">{{ now()->year }} Wrapped is ready</h2>
+          <p class="mt-1 text-sm text-slate-300">See your events, connections, articles and highlights from the year.</p>
+        </div>
+      </div>
+      <a href="{{ route('wrapped.show') }}" class="shrink-0 rounded-lg bg-[#FF5C3D] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">View my Wrapped</a>
+    </div>
+  </section>
+
   <section class="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="updates-heading">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>

@@ -108,6 +108,9 @@
       @else
         <a href="#contact-h" class="px-4 py-2 bg-[#FF5C3D] rounded-lg text-sm font-semibold hover:opacity-90 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Message {{ $firstName }}</a>
       @endif
+      @if($p->is_public && $user->hasActiveMembership())
+        <a href="{{ route('wrapped.public', ['username' => $p->username, 'year' => now()->year]) }}" class="px-4 py-2 bg-white/10 border border-white/20 rounded-lg text-sm hover:bg-white/15 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white">{{ now()->year }} Wrapped</a>
+      @endif
     </div>
   </div>
 </section>
