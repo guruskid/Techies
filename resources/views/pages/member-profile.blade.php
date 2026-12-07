@@ -200,25 +200,6 @@
       </section>
     @endif
 
-    @if($education || $certifications)
-      <section class="{{ $card }}" aria-labelledby="edu-h">
-        <h2 id="edu-h" class="{{ $h2 }}">Education and certifications</h2>
-        <div class="grid sm:grid-cols-2 gap-6 text-sm">
-          @if($education)
-            <div>
-              <h3 class="text-slate-600 mb-1">Education</h3>
-              <ul class="space-y-1 font-medium text-[#101E33]">@foreach($education as $line)<li>{{ $line }}</li>@endforeach</ul>
-            </div>
-          @endif
-          @if($certifications)
-            <div>
-              <h3 class="text-slate-600 mb-1">Certifications</h3>
-              <ul class="space-y-1 font-medium text-[#101E33]">@foreach($certifications as $line)<li>{{ $line }}</li>@endforeach</ul>
-            </div>
-          @endif
-        </div>
-      </section>
-    @endif
   </div>
 
   {{-- Sidebar: contact and quick facts --}}
@@ -282,6 +263,26 @@
             <div><dt class="text-slate-600">Languages</dt><dd class="font-medium text-[#101E33]">{{ implode(', ', $languages) }}</dd></div>
           @endif
         </dl>
+      </section>
+    @endif
+
+    @if($education || $certifications)
+      <section class="{{ $card }}" aria-labelledby="edu-h">
+        <h2 id="edu-h" class="{{ $h2 }}">Education and certifications</h2>
+        <div class="space-y-4 text-sm">
+          @if($education)
+            <div>
+              <h3 class="text-slate-600 mb-1">Education</h3>
+              <ul class="space-y-1 font-medium text-[#101E33]">@foreach($education as $line)<li>{{ $line }}</li>@endforeach</ul>
+            </div>
+          @endif
+          @if($certifications)
+            <div>
+              <h3 class="text-slate-600 mb-1">Certifications</h3>
+              <ul class="space-y-1 font-medium text-[#101E33]">@foreach($certifications as $line)<li>{{ $line }}</li>@endforeach</ul>
+            </div>
+          @endif
+        </div>
       </section>
     @endif
 
